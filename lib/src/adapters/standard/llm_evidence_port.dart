@@ -9,6 +9,8 @@ import 'dart:convert';
 
 import 'package:mcp_bundle/mcp_bundle.dart' as bundle;
 
+import '../../domain/entities/scale.dart';
+import '../../services/scale_reader.dart';
 import 'evidence_port_adapter.dart';
 
 const String _systemPrompt = '''
@@ -22,7 +24,7 @@ entityHints (array of strings, optional): names the unit is about.
 Return [] when the text holds nothing worth keeping.''';
 
 /// Implements `bundle.EvidencePort` with an LLM, falling back to heuristics.
-class LlmEvidencePort implements bundle.EvidencePort {
+class LlmEvidencePort implements bundle.ScaleAwareEvidencePort {
   final bundle.LlmPort _llm;
   final bundle.EvidencePort _fallback;
 
@@ -51,6 +53,25 @@ class LlmEvidencePort implements bundle.EvidencePort {
   Future<List<bundle.EvidenceFragment>> extractFragments(
     String content,
     String mimeType,
+  ) =>
+      _extract(content, mimeType, const []);
+
+  /// [extractFragments] with each unit's values: what the engine's reader
+  /// finds in its words, and, for a dimension the reader found nothing for,
+  /// one band label of that dimension the model chose (`chosenBy: model`).
+  /// A label that is not one of the dimension's bands is dropped.
+  @override
+  Future<List<bundle.EvidenceFragment>> extractFragmentsOnScales(
+    String content,
+    String mimeType,
+    List<Map<String, dynamic>> scales,
+  ) =>
+      _extract(content, mimeType, [for (final s in scales) Scale.fromJson(s)]);
+
+  Future<List<bundle.EvidenceFragment>> _extract(
+    String content,
+    String mimeType,
+    List<Scale> scales,
   ) async {
     if (content.trim().isEmpty) return const [];
 
@@ -59,7 +80,9 @@ class LlmEvidencePort implements bundle.EvidencePort {
       for (final chunk in _chunks(content)) {
         final response = await _llm.complete(
           bundle.LlmRequest(
-            systemPrompt: _systemPrompt,
+            systemPrompt: scales.isEmpty
+                ? _systemPrompt
+                : '$_systemPrompt\n${_scalePrompt(scales)}',
             prompt: 'Source type: $mimeType\n\n${chunk.text}',
             temperature: 0,
             maxTokens: maxOutputTokens,
@@ -73,12 +96,65 @@ class LlmEvidencePort implements bundle.EvidencePort {
         }
         for (final item in _decodeUnits(response.content)) {
           final fragment = _toFragment(item, content, chunk.start);
-          if (fragment != null) out.add(fragment);
+          if (fragment == null) continue;
+          out.add(scales.isEmpty
+              ? fragment
+              : ScaleReader.withValues(fragment, scales,
+                  chosen: _chosenValues(item, scales)));
         }
       }
     } catch (e) {
       onFallback?.call(e);
-      return _fallback.extractFragments(content, mimeType);
+      final fallback = _fallback;
+      if (scales.isEmpty) return fallback.extractFragments(content, mimeType);
+      final json = [for (final s in scales) s.toJson()];
+      if (fallback is bundle.ScaleAwareEvidencePort) {
+        return fallback.extractFragmentsOnScales(content, mimeType, json);
+      }
+      return [
+        for (final f in await fallback.extractFragments(content, mimeType))
+          ScaleReader.withValues(f, scales),
+      ];
+    }
+    return out;
+  }
+
+  /// The scales told to the model: each dimension and its band labels, the
+  /// only answers it may give.
+  static String _scalePrompt(List<Scale> scales) {
+    final lines = [
+      for (final s in scales)
+        '- ${s.dimension} (${s.unit}): '
+            '${{for (final b in s.bands) b.label}.join(', ')}',
+    ];
+    return '''
+values (object, optional): when a unit speaks of one of these dimensions, {dimension: label} with exactly one label listed for that dimension. Omit a dimension when no label fits or you are unsure; never invent a label.
+${lines.join('\n')}''';
+  }
+
+  /// The band labels the model chose for [item], as values: only labels of
+  /// the named dimension's bands; the band's range, with `chosenBy: model`.
+  static Map<String, Map<String, dynamic>> _chosenValues(
+      dynamic item, List<Scale> scales) {
+    final raw = item is Map ? item['values'] : null;
+    if (raw is! Map) return const {};
+    final out = <String, Map<String, dynamic>>{};
+    for (final e in raw.entries) {
+      final label = e.value;
+      if (label is! String) continue;
+      for (final s in scales.where((s) => s.dimension == '${e.key}')) {
+        final band = s.bands.where((b) => b.label == label).firstOrNull;
+        if (band == null) continue;
+        out['${e.key}'] = {
+          'min': band.min,
+          'max': band.max,
+          'unit': s.unit,
+          'scaleId': s.scaleId,
+          'label': band.label,
+          'chosenBy': 'model',
+        };
+        break;
+      }
     }
     return out;
   }

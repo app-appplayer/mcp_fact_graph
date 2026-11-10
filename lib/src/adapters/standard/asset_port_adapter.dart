@@ -16,8 +16,8 @@ import 'package:mcp_bundle/mcp_bundle.dart' as bundle;
 // Import knowledge_types directly to pick up the String-keyed
 // AssetNotFoundException (the `mcp_bundle.dart` barrel hides it in
 // favour of the Uri-keyed io/exceptions variant).
-import 'package:mcp_bundle/src/types/knowledge_types.dart' show
-    AssetNotFoundException;
+import 'package:mcp_bundle/src/types/knowledge_types.dart'
+    show AssetNotFoundException;
 
 import '../../domain/entities/artifact.dart';
 import '../../ports/storage_port.dart' as storage;
@@ -57,11 +57,7 @@ class AssetPortAdapter implements bundle.AssetPort {
   Stream<List<int>> streamAsset(String id) async* {
     final asset = await getAsset(id);
     final content = asset.content;
-    if (content is List<int>) {
-      yield content;
-    } else if (content is String) {
-      yield utf8.encode(content);
-    }
+    yield content is List<int> ? content : utf8.encode('$content');
   }
 
   String _mimeTypeFor(Artifact artifact) {

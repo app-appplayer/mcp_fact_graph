@@ -57,6 +57,10 @@ class View {
   /// Additional metadata.
   final Map<String, dynamic> metadata;
 
+  /// When the view was first made (a recomputation changes `computedAt`, not
+  /// this). Defaults to `computedAt`.
+  final DateTime createdAt;
+
   const View({
     required this.viewId,
     required this.workspaceId,
@@ -73,7 +77,8 @@ class View {
     this.status = ViewStatus.current,
     this.computationMeta,
     this.metadata = const {},
-  });
+    DateTime? createdAt,
+  }) : createdAt = createdAt ?? computedAt;
 
   factory View.fromJson(Map<String, dynamic> json) {
     return View(
@@ -81,7 +86,8 @@ class View {
       workspaceId: json['workspaceId'] as String? ?? 'default',
       viewType: json['viewType'] as String? ?? '',
       title: json['title'] as String? ?? '',
-      period: ViewPeriod.fromJson(json['period'] as Map<String, dynamic>? ?? {}),
+      period:
+          ViewPeriod.fromJson(json['period'] as Map<String, dynamic>? ?? {}),
       scope: json['scope'] as String? ?? '',
       dimensions: json['dimensions'] as Map<String, dynamic>? ?? {},
       metrics: json['metrics'] as Map<String, dynamic>? ?? {},
@@ -102,6 +108,9 @@ class View {
               json['computationMeta'] as Map<String, dynamic>)
           : null,
       metadata: json['metadata'] as Map<String, dynamic>? ?? {},
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'] as String)
+          : null,
     );
   }
 
@@ -118,6 +127,7 @@ class View {
       if (sourceRefs.isNotEmpty) 'sourceRefs': sourceRefs,
       if (policyVersion != null) 'policyVersion': policyVersion,
       'computedAt': computedAt.toIso8601String(),
+      'createdAt': createdAt.toIso8601String(),
       'asOf': asOf.toIso8601String(),
       'status': status.name,
       if (computationMeta != null) 'computationMeta': computationMeta!.toJson(),
@@ -141,6 +151,7 @@ class View {
     ViewStatus? status,
     ComputationMeta? computationMeta,
     Map<String, dynamic>? metadata,
+    DateTime? createdAt,
   }) {
     return View(
       viewId: viewId ?? this.viewId,
@@ -158,6 +169,7 @@ class View {
       status: status ?? this.status,
       computationMeta: computationMeta ?? this.computationMeta,
       metadata: metadata ?? this.metadata,
+      createdAt: createdAt ?? this.createdAt,
     );
   }
 

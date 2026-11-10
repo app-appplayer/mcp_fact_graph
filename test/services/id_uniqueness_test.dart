@@ -5,7 +5,6 @@ library;
 import 'package:mcp_fact_graph/mcp_fact_graph.dart';
 import 'package:mcp_fact_graph/src/ports/storage_port.dart';
 import 'package:mcp_fact_graph/src/services/id_generator.dart';
-import 'package:mcp_fact_graph/src/services/ingestion_source.dart';
 import 'package:test/test.dart';
 
 void main() {

@@ -79,8 +79,7 @@ class SummaryNode {
           : DateTime.now(),
       policyVersion: json['policyVersion'] as String? ?? '1.0.0',
       supersedes: json['supersedes'] as String?,
-      status:
-          SummaryStatus.fromString(json['status'] as String? ?? 'active'),
+      status: SummaryStatus.fromString(json['status'] as String? ?? 'active'),
       scope: json['scope'] != null
           ? SummaryScope.fromJson(json['scope'] as Map<String, dynamic>)
           : const SummaryScope(scopeType: 'period'),
@@ -142,8 +141,7 @@ class SummaryNode {
   }
 
   @override
-  String toString() =>
-      'SummaryNode($summaryId, scope: ${scope.scopeType})';
+  String toString() => 'SummaryNode($summaryId, scope: ${scope.scopeType})';
 
   @override
   bool operator ==(Object other) =>

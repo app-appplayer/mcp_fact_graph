@@ -40,8 +40,7 @@ class CandidateDeduplicator {
   /// string.
   String contentHash(Candidate candidate) {
     final ordered = _stableFields(candidate);
-    final payload =
-        '${candidate.objectType}:${candidate.workspaceId}:$ordered';
+    final payload = '${candidate.objectType}:${candidate.workspaceId}:$ordered';
     return _fnv1a64(utf8.encode(payload));
   }
 

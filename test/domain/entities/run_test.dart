@@ -146,8 +146,7 @@ void main() {
       final after = DateTime.now();
 
       expect(
-        entry.timestamp
-            .isAfter(before.subtract(const Duration(seconds: 1))),
+        entry.timestamp.isAfter(before.subtract(const Duration(seconds: 1))),
         isTrue,
       );
       expect(
@@ -200,7 +199,7 @@ void main() {
       expect(input.scope, isNull);
       expect(input.policyVersion, equals('v1.0'));
       expect(input.inputViewIds, isEmpty);
-      expect(input.inputEventIds, isEmpty);
+      expect(input.inputFactIds, isEmpty);
       expect(input.params, isEmpty);
     });
 
@@ -217,7 +216,7 @@ void main() {
         scope: 'project-alpha',
         policyVersion: 'v2.0',
         inputViewIds: ['view-1', 'view-2'],
-        inputEventIds: ['evt-1'],
+        inputFactIds: ['evt-1'],
         params: {'threshold': 0.8},
       );
 
@@ -227,7 +226,7 @@ void main() {
       expect(input.scope, equals('project-alpha'));
       expect(input.policyVersion, equals('v2.0'));
       expect(input.inputViewIds, equals(['view-1', 'view-2']));
-      expect(input.inputEventIds, equals(['evt-1']));
+      expect(input.inputFactIds, equals(['evt-1']));
       expect(input.params['threshold'], equals(0.8));
     });
 
@@ -242,7 +241,7 @@ void main() {
         'scope': 'global',
         'policyVersion': 'v1.0',
         'inputViewIds': ['view-1'],
-        'inputEventIds': ['evt-1', 'evt-2'],
+        'inputFactIds': ['evt-1', 'evt-2'],
         'params': {'key': 'value'},
       };
       final input = RunInput.fromJson(json);
@@ -253,7 +252,7 @@ void main() {
       expect(input.scope, equals('global'));
       expect(input.policyVersion, equals('v1.0'));
       expect(input.inputViewIds, equals(['view-1']));
-      expect(input.inputEventIds, equals(['evt-1', 'evt-2']));
+      expect(input.inputFactIds, equals(['evt-1', 'evt-2']));
       expect(input.params['key'], equals('value'));
     });
 
@@ -274,7 +273,7 @@ void main() {
       expect(input.scope, isNull);
       expect(input.policyVersion, equals(''));
       expect(input.inputViewIds, isEmpty);
-      expect(input.inputEventIds, isEmpty);
+      expect(input.inputFactIds, isEmpty);
       expect(input.params, isEmpty);
     });
 
@@ -285,7 +284,7 @@ void main() {
         'scope': null,
         'policyVersion': null,
         'inputViewIds': null,
-        'inputEventIds': null,
+        'inputFactIds': null,
         'params': null,
       });
 
@@ -293,7 +292,7 @@ void main() {
       expect(input.scope, isNull);
       expect(input.policyVersion, equals(''));
       expect(input.inputViewIds, isEmpty);
-      expect(input.inputEventIds, isEmpty);
+      expect(input.inputFactIds, isEmpty);
       expect(input.params, isEmpty);
     });
 
@@ -307,7 +306,7 @@ void main() {
         scope: 'global',
         policyVersion: 'v1.0',
         inputViewIds: ['view-1'],
-        inputEventIds: ['evt-1'],
+        inputFactIds: ['evt-1'],
         params: {'key': 'value'},
       );
       final json = input.toJson();
@@ -317,7 +316,7 @@ void main() {
       expect(json['scope'], equals('global'));
       expect(json['policyVersion'], equals('v1.0'));
       expect(json['inputViewIds'], equals(['view-1']));
-      expect(json['inputEventIds'], equals(['evt-1']));
+      expect(json['inputFactIds'], equals(['evt-1']));
       expect(json['params'], equals({'key': 'value'}));
     });
 
@@ -331,7 +330,7 @@ void main() {
       expect(json.containsKey('period'), isFalse);
       expect(json.containsKey('scope'), isFalse);
       expect(json.containsKey('inputViewIds'), isFalse);
-      expect(json.containsKey('inputEventIds'), isFalse);
+      expect(json.containsKey('inputFactIds'), isFalse);
       expect(json.containsKey('params'), isFalse);
     });
 
@@ -354,7 +353,7 @@ void main() {
       // Unchanged
       expect(copy.scope, equals('global'));
       expect(copy.period, isNull);
-      expect(copy.inputEventIds, isEmpty);
+      expect(copy.inputFactIds, isEmpty);
       expect(copy.params, isEmpty);
     });
 
@@ -384,7 +383,7 @@ void main() {
         scope: 'new-scope',
         policyVersion: 'v9',
         inputViewIds: ['v1'],
-        inputEventIds: ['e1'],
+        inputFactIds: ['e1'],
         params: {'a': 1},
       );
 
@@ -393,7 +392,7 @@ void main() {
       expect(copy.scope, equals('new-scope'));
       expect(copy.policyVersion, equals('v9'));
       expect(copy.inputViewIds, equals(['v1']));
-      expect(copy.inputEventIds, equals(['e1']));
+      expect(copy.inputFactIds, equals(['e1']));
       expect(copy.params, equals({'a': 1}));
     });
   });
@@ -407,7 +406,7 @@ void main() {
 
       expect(output.createdViewIds, isEmpty);
       expect(output.createdArtifactIds, isEmpty);
-      expect(output.modifiedEventIds, isEmpty);
+      expect(output.modifiedFactIds, isEmpty);
       expect(output.metrics, isEmpty);
     });
 
@@ -415,13 +414,13 @@ void main() {
       const output = RunOutput(
         createdViewIds: ['view-1', 'view-2'],
         createdArtifactIds: ['art-1'],
-        modifiedEventIds: ['evt-1'],
+        modifiedFactIds: ['evt-1'],
         metrics: {'processed': 100, 'duration_ms': 500},
       );
 
       expect(output.createdViewIds, equals(['view-1', 'view-2']));
       expect(output.createdArtifactIds, equals(['art-1']));
-      expect(output.modifiedEventIds, equals(['evt-1']));
+      expect(output.modifiedFactIds, equals(['evt-1']));
       expect(output.metrics['processed'], equals(100));
     });
 
@@ -429,14 +428,14 @@ void main() {
       final json = {
         'createdViewIds': ['view-1'],
         'createdArtifactIds': ['art-1', 'art-2'],
-        'modifiedEventIds': ['evt-1'],
+        'modifiedFactIds': ['evt-1'],
         'metrics': {'count': 5},
       };
       final output = RunOutput.fromJson(json);
 
       expect(output.createdViewIds, equals(['view-1']));
       expect(output.createdArtifactIds, equals(['art-1', 'art-2']));
-      expect(output.modifiedEventIds, equals(['evt-1']));
+      expect(output.modifiedFactIds, equals(['evt-1']));
       expect(output.metrics['count'], equals(5));
     });
 
@@ -445,7 +444,7 @@ void main() {
 
       expect(output.createdViewIds, isEmpty);
       expect(output.createdArtifactIds, isEmpty);
-      expect(output.modifiedEventIds, isEmpty);
+      expect(output.modifiedFactIds, isEmpty);
       expect(output.metrics, isEmpty);
     });
 
@@ -453,13 +452,13 @@ void main() {
       final output = RunOutput.fromJson({
         'createdViewIds': null,
         'createdArtifactIds': null,
-        'modifiedEventIds': null,
+        'modifiedFactIds': null,
         'metrics': null,
       });
 
       expect(output.createdViewIds, isEmpty);
       expect(output.createdArtifactIds, isEmpty);
-      expect(output.modifiedEventIds, isEmpty);
+      expect(output.modifiedFactIds, isEmpty);
       expect(output.metrics, isEmpty);
     });
 
@@ -467,14 +466,14 @@ void main() {
       const output = RunOutput(
         createdViewIds: ['view-1'],
         createdArtifactIds: ['art-1'],
-        modifiedEventIds: ['evt-1'],
+        modifiedFactIds: ['evt-1'],
         metrics: {'count': 5},
       );
       final json = output.toJson();
 
       expect(json['createdViewIds'], equals(['view-1']));
       expect(json['createdArtifactIds'], equals(['art-1']));
-      expect(json['modifiedEventIds'], equals(['evt-1']));
+      expect(json['modifiedFactIds'], equals(['evt-1']));
       expect(json['metrics'], equals({'count': 5}));
     });
 
@@ -484,7 +483,7 @@ void main() {
 
       expect(json.containsKey('createdViewIds'), isFalse);
       expect(json.containsKey('createdArtifactIds'), isFalse);
-      expect(json.containsKey('modifiedEventIds'), isFalse);
+      expect(json.containsKey('modifiedFactIds'), isFalse);
       expect(json.containsKey('metrics'), isFalse);
     });
 
@@ -501,7 +500,7 @@ void main() {
       expect(copy.createdViewIds, equals(['view-2', 'view-3']));
       expect(copy.createdArtifactIds, equals(['art-new']));
       // Unchanged
-      expect(copy.modifiedEventIds, isEmpty);
+      expect(copy.modifiedFactIds, isEmpty);
       expect(copy.metrics, equals({'old': 1}));
     });
 
@@ -517,13 +516,13 @@ void main() {
       final copy = original.copyWith(
         createdViewIds: ['v1'],
         createdArtifactIds: ['a1'],
-        modifiedEventIds: ['e1'],
+        modifiedFactIds: ['e1'],
         metrics: {'x': 1},
       );
 
       expect(copy.createdViewIds, equals(['v1']));
       expect(copy.createdArtifactIds, equals(['a1']));
-      expect(copy.modifiedEventIds, equals(['e1']));
+      expect(copy.modifiedFactIds, equals(['e1']));
       expect(copy.metrics, equals({'x': 1}));
     });
   });
@@ -548,7 +547,7 @@ void main() {
           policyVersion: 'v1.0',
           scope: 'global',
           inputViewIds: ['view-1'],
-          inputEventIds: ['evt-1'],
+          inputFactIds: ['evt-1'],
           params: {'threshold': 0.5},
         ),
         output: const RunOutput(

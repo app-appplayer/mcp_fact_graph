@@ -54,6 +54,13 @@ class Relation {
   /// Additional attributes for the relation.
   final Map<String, dynamic> attributes;
 
+  /// The workspace the relation belongs to. Relations saved before this field
+  /// existed carry it in `attributes['workspaceId']`; [workspace] reads either.
+  final String? workspaceId;
+
+  /// The workspace of the relation, from the field or the older attribute.
+  String? get workspace => workspaceId ?? attributes['workspaceId'] as String?;
+
   /// When the relation was created.
   final DateTime createdAt;
 
@@ -70,6 +77,7 @@ class Relation {
     this.validTo,
     this.evidenceRefs = const [],
     this.attributes = const {},
+    this.workspaceId,
     required this.createdAt,
     this.updatedAt,
   });
@@ -94,6 +102,7 @@ class Relation {
               .toList() ??
           [],
       attributes: json['attributes'] as Map<String, dynamic>? ?? {},
+      workspaceId: json['workspaceId'] as String?,
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
           : DateTime.now(),
@@ -115,6 +124,7 @@ class Relation {
       if (validTo != null) 'validTo': validTo!.toIso8601String(),
       if (evidenceRefs.isNotEmpty) 'evidenceRefs': evidenceRefs,
       if (attributes.isNotEmpty) 'attributes': attributes,
+      if (workspaceId != null) 'workspaceId': workspaceId,
       'createdAt': createdAt.toIso8601String(),
       if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
     };
@@ -131,6 +141,7 @@ class Relation {
     DateTime? validTo,
     List<String>? evidenceRefs,
     Map<String, dynamic>? attributes,
+    String? workspaceId,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -144,6 +155,7 @@ class Relation {
       validTo: validTo ?? this.validTo,
       evidenceRefs: evidenceRefs ?? this.evidenceRefs,
       attributes: attributes ?? this.attributes,
+      workspaceId: workspaceId ?? this.workspaceId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

@@ -4,6 +4,10 @@
 /// Design: 03-data-model-specification.md Section 2.12.3
 library;
 
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
 /// Type of disambiguation decision.
 enum DecisionType {
   /// Classification decision: "This is medical expense".
@@ -210,10 +214,10 @@ class DisambiguationDecision {
 abstract class ContextHasher {
   /// Generate a hash from context map.
   static String hash(Map<String, dynamic> context) {
-    // Simple hash implementation - in production, use proper hashing
+    // SHA-256 of the sorted key:value pairs, so the hash is the same in every
+    // run and on every platform (`String.hashCode` is neither guaranteed).
     final sortedKeys = context.keys.toList()..sort();
-    final normalized =
-        sortedKeys.map((k) => '$k:${context[k]}').join('|');
-    return normalized.hashCode.toRadixString(16);
+    final normalized = sortedKeys.map((k) => '$k:${context[k]}').join('|');
+    return sha256.convert(utf8.encode(normalized)).toString();
   }
 }

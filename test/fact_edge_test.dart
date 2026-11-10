@@ -326,7 +326,8 @@ void main() {
   group('EdgeType', () {
     test('fromString parses correctly', () {
       expect(EdgeType.fromString('supports'), equals(EdgeType.supports));
-      expect(EdgeType.fromString('extractedFrom'), equals(EdgeType.extractedFrom));
+      expect(
+          EdgeType.fromString('extractedFrom'), equals(EdgeType.extractedFrom));
       expect(EdgeType.fromString('derivedFrom'), equals(EdgeType.derivedFrom));
       expect(EdgeType.fromString('dependsOn'), equals(EdgeType.dependsOn));
       expect(EdgeType.fromString('supersedes'), equals(EdgeType.supersedes));
@@ -336,7 +337,8 @@ void main() {
       expect(EdgeType.fromString('ownedBy'), equals(EdgeType.ownedBy));
       expect(EdgeType.fromString('appliedTo'), equals(EdgeType.appliedTo));
       expect(EdgeType.fromString('producedBy'), equals(EdgeType.producedBy));
-      expect(EdgeType.fromString('observedFrom'), equals(EdgeType.observedFrom));
+      expect(
+          EdgeType.fromString('observedFrom'), equals(EdgeType.observedFrom));
       expect(EdgeType.fromString('promotedTo'), equals(EdgeType.promotedTo));
     });
 

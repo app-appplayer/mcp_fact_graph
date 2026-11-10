@@ -90,7 +90,8 @@ void main() {
 
     test('enum mapping covers all bundle.ClaimStatus values', () async {
       for (final status in bundle.ClaimStatus.values) {
-        await adapter.writeClaims([sampleClaim('c-${status.name}', status: status)]);
+        await adapter
+            .writeClaims([sampleClaim('c-${status.name}', status: status)]);
         final fetched = await adapter.getClaim('c-${status.name}');
         expect(fetched, isNotNull);
         expect(fetched!.status, status);

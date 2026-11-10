@@ -4,7 +4,6 @@ import 'package:test/test.dart';
 import 'package:mcp_fact_graph/mcp_fact_graph.dart';
 // Internal ingestion contracts — relocated from `src/ports/evidence_port.dart`
 // in Phase 2.1 (Phase 9 removal).
-import 'package:mcp_fact_graph/src/services/ingestion_source.dart';
 
 void main() {
   group('IngestionInput', () {

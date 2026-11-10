@@ -10,8 +10,7 @@ import 'package:mcp_bundle/mcp_bundle.dart' as bundle;
 // The mcp_bundle barrel hides `ContextBundleRequest` and `ContextBudget`
 // (the legacy SkillFactGraph variants take precedence). Import the
 // capability port file directly so we see the new shapes.
-import 'package:mcp_bundle/src/ports/context_bundle_port.dart'
-    as ctx_port;
+import 'package:mcp_bundle/src/ports/context_bundle_port.dart' as ctx_port;
 
 import '../../domain/entities/context_bundle.dart';
 import '../../domain/entities/fact.dart';
@@ -33,9 +32,8 @@ class ContextBundlePortAdapter implements bundle.ContextBundlePort {
     ctx_port.ContextBundleRequest request,
   ) async {
     final tokenBudget = request.budget?.maxTokens ?? 4096;
-    final workspaceId = request.workspaceId.isEmpty
-        ? _defaultWorkspaceId
-        : request.workspaceId;
+    final workspaceId =
+        request.workspaceId.isEmpty ? _defaultWorkspaceId : request.workspaceId;
 
     InternalContextBundle internal;
     try {

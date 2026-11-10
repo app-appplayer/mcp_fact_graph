@@ -82,8 +82,7 @@ class MockSkillOpsStoragePort implements SkillOpsStoragePort {
   }
 
   @override
-  Future<List<EvaluationRun>> getEvaluationRunsForSkill(
-      String skillId) async {
+  Future<List<EvaluationRun>> getEvaluationRunsForSkill(String skillId) async {
     return _evaluationRuns.values.toList();
   }
 }
@@ -114,9 +113,13 @@ void main() {
       storage = MockSkillOpsStoragePort();
       llm = MockLlmPort();
 
+      // A test meter that reads the fixture value, standing in for a host's
+      // deterministic measurement of the default (unnamed) method.
       serviceWithLlm = SkillOpsService(
         storage: storage,
-        llm: llm,
+        meters: {
+          '': (dimension, input) async => double.tryParse(llm.completionResult),
+        },
       );
       serviceWithoutLlm = SkillOpsService(
         storage: storage,
@@ -130,16 +133,22 @@ void main() {
             workspaceId: 'ws-1',
             name: 'Weekly Expense',
             description: 'Recurring weekly expense pattern',
-            features: const {'factTypes': ['expense']},
+            features: const {
+              'factTypes': ['expense']
+            },
             confidence: 0.85,
           );
 
           expect(pattern.patternId, startsWith('pat_'));
           expect(pattern.workspaceId, equals('ws-1'));
           expect(pattern.name, equals('Weekly Expense'));
-          expect(pattern.description,
-              equals('Recurring weekly expense pattern'));
-          expect(pattern.features, equals({'factTypes': ['expense']}));
+          expect(
+              pattern.description, equals('Recurring weekly expense pattern'));
+          expect(
+              pattern.features,
+              equals({
+                'factTypes': ['expense']
+              }));
           expect(pattern.confidence, equals(0.85));
           expect(pattern.status, equals(PatternStatus.proposed));
         });
@@ -175,8 +184,7 @@ void main() {
             description: 'Test',
           );
 
-          final result =
-              await serviceWithLlm.getPattern(pattern.patternId);
+          final result = await serviceWithLlm.getPattern(pattern.patternId);
           expect(result, isNotNull);
           expect(result!.patternId, equals(pattern.patternId));
         });
@@ -213,8 +221,8 @@ void main() {
             },
           );
           // Manually confirm the pattern in storage
-          await storage.savePattern(
-              pattern.copyWith(status: PatternStatus.confirmed));
+          await storage
+              .savePattern(pattern.copyWith(status: PatternStatus.confirmed));
 
           final facts = [
             Fact(
@@ -241,8 +249,8 @@ void main() {
             name: 'Empty Pattern',
             description: 'No features',
           );
-          await storage.savePattern(
-              pattern.copyWith(status: PatternStatus.confirmed));
+          await storage
+              .savePattern(pattern.copyWith(status: PatternStatus.confirmed));
 
           final facts = [
             Fact(
@@ -270,8 +278,8 @@ void main() {
               'factTypes': ['task']
             },
           );
-          await storage.savePattern(
-              pattern.copyWith(status: PatternStatus.confirmed));
+          await storage
+              .savePattern(pattern.copyWith(status: PatternStatus.confirmed));
 
           final facts = [
             Fact(
@@ -298,8 +306,8 @@ void main() {
               'factTypes': ['expense']
             },
           );
-          await storage.savePattern(
-              pattern.copyWith(status: PatternStatus.confirmed));
+          await storage
+              .savePattern(pattern.copyWith(status: PatternStatus.confirmed));
 
           final facts = [
             Fact(
@@ -327,8 +335,8 @@ void main() {
             description: 'Has non-list features',
             features: const {'someKey': 'someValue'},
           );
-          await storage.savePattern(
-              pattern.copyWith(status: PatternStatus.confirmed));
+          await storage
+              .savePattern(pattern.copyWith(status: PatternStatus.confirmed));
 
           final facts = [
             Fact(
@@ -361,7 +369,8 @@ void main() {
           expect(skill.skillId, startsWith('skill_'));
           expect(skill.workspaceId, equals('ws-1'));
           expect(skill.name, equals('Expense Tracker'));
-          expect(skill.status, equals(SkillStatus.active));
+          // A new skill is a draft until it passes validation and its tests.
+          expect(skill.status, equals(SkillStatus.draft));
         });
 
         test('includes steps and quality gates', () async {
@@ -418,9 +427,14 @@ void main() {
             workspaceId: 'ws-1',
             name: 'Test Skill',
             description: 'Test',
+            status: SkillStatus.active,
           );
 
-          final result = await serviceWithLlm.executeSkill(
+          final dispatching = SkillOpsService(
+            storage: storage,
+            dispatcher: (s, input) async => {'ran': s.skillId, 'in': input},
+          );
+          final result = await dispatching.executeSkill(
             skillId: skill.skillId,
             input: const {'data': 'test'},
           );
@@ -428,8 +442,47 @@ void main() {
           expect(result.success, isTrue);
           expect(result.skillId, equals(skill.skillId));
           expect(result.executionId, startsWith('exec_'));
-          expect(result.output, isNotNull);
+          expect(result.output, {
+            'ran': skill.skillId,
+            'in': {'data': 'test'}
+          });
           expect(result.input, equals({'data': 'test'}));
+        });
+
+        test('reports that nothing ran when no dispatcher is configured',
+            () async {
+          final skill = await serviceWithLlm.registerSkill(
+            workspaceId: 'ws-1',
+            name: 'No dispatcher',
+            description: 'Test',
+            status: SkillStatus.active,
+          );
+          final result = await serviceWithLlm.executeSkill(
+            skillId: skill.skillId,
+            input: const {'data': 'test'},
+          );
+          expect(result.success, isFalse);
+          expect(result.error, contains('did not run'));
+          expect(result.output, isEmpty);
+        });
+
+        test('reports the dispatcher failure instead of success', () async {
+          final skill = await serviceWithLlm.registerSkill(
+            workspaceId: 'ws-1',
+            name: 'Failing',
+            description: 'Test',
+            status: SkillStatus.active,
+          );
+          final failing = SkillOpsService(
+            storage: storage,
+            dispatcher: (s, input) async => throw StateError('boom'),
+          );
+          final result = await failing.executeSkill(
+            skillId: skill.skillId,
+            input: const {},
+          );
+          expect(result.success, isFalse);
+          expect(result.error, contains('boom'));
         });
 
         test('throws ArgumentError when skill not found', () async {
@@ -450,8 +503,7 @@ void main() {
             description: 'Test',
           );
           // Set skill to draft status
-          await storage.saveSkill(
-              skill.copyWith(status: SkillStatus.draft));
+          await storage.saveSkill(skill.copyWith(status: SkillStatus.draft));
 
           expect(
             () => serviceWithLlm.executeSkill(
@@ -611,7 +663,7 @@ void main() {
           expect(run.output.dimensionScores['dim-1'], equals(0.85));
         });
 
-        test('evaluates without LLM falls back to default score', () async {
+        test('a dimension nothing can measure scores 0', () async {
           final rubric = await serviceWithoutLlm.createRubric(
             workspaceId: 'ws-1',
             name: 'Test Rubric',
@@ -635,11 +687,13 @@ void main() {
             ),
           );
 
-          // Without LLM, default score is 0.5
-          expect(run.output.dimensionScores['dim-1'], equals(0.5));
+          // No measurement and no meter: not measurable, so 0 (no guessing)
+          expect(run.output.dimensionScores['dim-1'], equals(0.0));
+          expect(run.output.findings.single.description,
+              contains('could not be measured'));
         });
 
-        test('handles unparseable LLM response', () async {
+        test('a meter that cannot measure leaves the dimension at 0', () async {
           llm.completionResult = 'not a number';
 
           final rubric = await serviceWithLlm.createRubric(
@@ -665,8 +719,8 @@ void main() {
             ),
           );
 
-          // Falls back to 0.5 when parsing fails
-          expect(run.output.dimensionScores['dim-1'], equals(0.5));
+          // The meter returns null for a value it cannot read: not measured
+          expect(run.output.dimensionScores['dim-1'], equals(0.0));
         });
 
         test('calculates weighted total score', () async {
@@ -737,9 +791,9 @@ void main() {
             ),
           );
 
-          // dim-1 = 1.0 (boolean, has targetId), dim-2 = 0.5 (no LLM default)
-          // Equal weight: (1.0 + 0.5) / 2 = 0.75
-          expect(run.output.totalScore, closeTo(0.75, 0.01));
+          // dim-1 = 1.0 (boolean, has targetId), dim-2 = 0.0 (not measurable)
+          // Equal weight: (1.0 + 0.0) / 2 = 0.5
+          expect(run.output.totalScore, closeTo(0.5, 0.01));
         });
 
         test('returns 0 total for empty dimensions', () async {
@@ -932,8 +986,7 @@ void main() {
             input: const EvaluationInput(targetType: 'fact'),
           );
 
-          final stored =
-              await storage.getEvaluationRun(run.evaluationId);
+          final stored = await storage.getEvaluationRun(run.evaluationId);
           expect(stored, isNotNull);
         });
       });
@@ -958,8 +1011,7 @@ void main() {
         });
 
         test('returns null when not found', () async {
-          final result =
-              await serviceWithLlm.getEvaluationRun('nonexistent');
+          final result = await serviceWithLlm.getEvaluationRun('nonexistent');
           expect(result, isNull);
         });
       });
@@ -978,8 +1030,8 @@ void main() {
             input: const EvaluationInput(targetType: 'fact'),
           );
 
-          final runs = await serviceWithLlm
-              .getEvaluationRunsForSkill('skill-1');
+          final runs =
+              await serviceWithLlm.getEvaluationRunsForSkill('skill-1');
           expect(runs, isNotEmpty);
         });
       });
@@ -1051,7 +1103,10 @@ void main() {
           workspaceId: 'ws-1',
           name: 'Full Pattern',
           description: 'A complete pattern',
-          features: const {'factTypes': ['expense', 'task'], 'threshold': 0.5},
+          features: const {
+            'factTypes': ['expense', 'task'],
+            'threshold': 0.5
+          },
           confidence: 0.75,
         );
 
@@ -1106,8 +1161,8 @@ void main() {
           name: 'Confirmed',
           description: 'Test',
         );
-        await storage.savePattern(
-            pattern2.copyWith(status: PatternStatus.confirmed));
+        await storage
+            .savePattern(pattern2.copyWith(status: PatternStatus.confirmed));
 
         // Verify only confirmed patterns returned
         final active = await serviceWithLlm.getActivePatterns();
@@ -1129,8 +1184,8 @@ void main() {
             'factTypes': ['expense']
           },
         );
-        await storage.savePattern(
-            pattern1.copyWith(status: PatternStatus.confirmed));
+        await storage
+            .savePattern(pattern1.copyWith(status: PatternStatus.confirmed));
 
         await Future.delayed(const Duration(milliseconds: 2));
 
@@ -1140,8 +1195,8 @@ void main() {
           description: 'Matches all',
           features: const {'someKey': 'someValue'},
         );
-        await storage.savePattern(
-            pattern2.copyWith(status: PatternStatus.confirmed));
+        await storage
+            .savePattern(pattern2.copyWith(status: PatternStatus.confirmed));
 
         final facts = [
           Fact(
@@ -1168,8 +1223,8 @@ void main() {
             'factTypes': ['task']
           },
         );
-        await storage.savePattern(
-            pattern.copyWith(status: PatternStatus.confirmed));
+        await storage
+            .savePattern(pattern.copyWith(status: PatternStatus.confirmed));
 
         final facts = [
           Fact(
@@ -1204,8 +1259,8 @@ void main() {
             'factTypes': ['expense']
           },
         );
-        await storage.savePattern(
-            pattern.copyWith(status: PatternStatus.confirmed));
+        await storage
+            .savePattern(pattern.copyWith(status: PatternStatus.confirmed));
 
         final facts = [
           Fact(
@@ -1258,8 +1313,8 @@ void main() {
           description: 'Has empty factTypes list',
           features: const {'factTypes': []},
         );
-        await storage.savePattern(
-            pattern.copyWith(status: PatternStatus.confirmed));
+        await storage
+            .savePattern(pattern.copyWith(status: PatternStatus.confirmed));
 
         final facts = [
           Fact(
@@ -1317,7 +1372,7 @@ void main() {
         expect(skill.description, equals('A skill with all fields'));
         expect(skill.steps, hasLength(2));
         expect(skill.qualityGates, hasLength(1));
-        expect(skill.status, equals(SkillStatus.active));
+        expect(skill.status, equals(SkillStatus.draft));
         expect(skill.createdAt, isNotNull);
         expect(skill.updatedAt, isNotNull);
 
@@ -1333,9 +1388,15 @@ void main() {
           workspaceId: 'ws-1',
           name: 'Execute Test',
           description: 'Test',
+          status: SkillStatus.active,
         );
 
-        final result = await serviceWithLlm.executeSkill(
+        final dispatching = SkillOpsService(
+          storage: storage,
+          dispatcher: (s, input) async =>
+              {'result': 'executed', 'input': input},
+        );
+        final result = await dispatching.executeSkill(
           skillId: skill.skillId,
           input: const {'key': 'value', 'number': 42},
         );
@@ -1631,8 +1692,7 @@ void main() {
           input: const EvaluationInput(targetType: 'fact'),
         );
 
-        final result =
-            await serviceWithLlm.getEvaluationRun(run.evaluationId);
+        final result = await serviceWithLlm.getEvaluationRun(run.evaluationId);
         expect(result, isNotNull);
         expect(result!.evaluationId, equals(run.evaluationId));
         expect(result.status, equals(EvaluationStatus.completed));
@@ -1653,8 +1713,8 @@ void main() {
           input: const EvaluationInput(targetType: 'fact'),
         );
 
-        final runs = await serviceWithLlm
-            .getEvaluationRunsForSkill('any-skill');
+        final runs =
+            await serviceWithLlm.getEvaluationRunsForSkill('any-skill');
         expect(runs, isNotEmpty);
       });
     });

@@ -95,8 +95,8 @@ class EvaluationRun {
           ? EvaluationOutput.fromJson(json['output'] as Map<String, dynamic>)
           : const EvaluationOutput(),
       idempotencyKey: json['idempotencyKey'] as String? ?? '',
-      status: EvaluationStatus.fromString(
-          json['status'] as String? ?? 'running'),
+      status:
+          EvaluationStatus.fromString(json['status'] as String? ?? 'running'),
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
           : DateTime.now(),
@@ -164,8 +164,7 @@ class EvaluationRun {
   bool get isComplete => status == EvaluationStatus.completed;
 
   @override
-  String toString() =>
-      'EvaluationRun($evaluationId, status: $status)';
+  String toString() => 'EvaluationRun($evaluationId, status: $status)';
 
   @override
   bool operator ==(Object other) =>
@@ -186,7 +185,16 @@ enum EvaluationStatus {
   completed,
 
   /// Failed (error during evaluation).
-  failed;
+  failed,
+
+  /// Waiting to start (lifecycle initial state).
+  pending,
+
+  /// Ran past its time limit.
+  timeout,
+
+  /// Stopped on request.
+  aborted;
 
   static EvaluationStatus fromString(String value) {
     return EvaluationStatus.values.firstWhere(
@@ -380,8 +388,8 @@ class Finding {
   factory Finding.fromJson(Map<String, dynamic> json) {
     return Finding(
       findingId: json['findingId'] as String? ?? '',
-      findingType:
-          FindingType.fromString(json['findingType'] as String? ?? 'observation'),
+      findingType: FindingType.fromString(
+          json['findingType'] as String? ?? 'observation'),
       dimensionId: json['dimensionId'] as String? ?? '',
       description: json['description'] as String? ?? '',
       supportingRefs: (json['supportingRefs'] as List<dynamic>?)

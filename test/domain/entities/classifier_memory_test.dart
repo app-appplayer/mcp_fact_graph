@@ -596,7 +596,8 @@ void main() {
       expect(copy.memoryId, equals(original.memoryId));
       expect(copy.taxonomyId, equals(original.taxonomyId));
       expect(copy.categoryId, equals(original.categoryId));
-      expect(copy.features.textFeatures, equals(original.features.textFeatures));
+      expect(
+          copy.features.textFeatures, equals(original.features.textFeatures));
       expect(copy.confidence, equals(original.confidence));
       expect(copy.rationale, equals(original.rationale));
       expect(copy.source, equals(original.source));

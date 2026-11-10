@@ -10,13 +10,17 @@ void main() {
     });
 
     test('fromString returns correct value', () {
-      expect(EvaluationStatus.fromString('running'), equals(EvaluationStatus.running));
-      expect(EvaluationStatus.fromString('completed'), equals(EvaluationStatus.completed));
-      expect(EvaluationStatus.fromString('failed'), equals(EvaluationStatus.failed));
+      expect(EvaluationStatus.fromString('running'),
+          equals(EvaluationStatus.running));
+      expect(EvaluationStatus.fromString('completed'),
+          equals(EvaluationStatus.completed));
+      expect(EvaluationStatus.fromString('failed'),
+          equals(EvaluationStatus.failed));
     });
 
     test('fromString returns running for unknown values', () {
-      expect(EvaluationStatus.fromString('unknown'), equals(EvaluationStatus.running));
+      expect(EvaluationStatus.fromString('unknown'),
+          equals(EvaluationStatus.running));
     });
   });
 
@@ -342,12 +346,15 @@ void main() {
     test('fromString returns correct value', () {
       expect(FindingType.fromString('strength'), equals(FindingType.strength));
       expect(FindingType.fromString('weakness'), equals(FindingType.weakness));
-      expect(FindingType.fromString('observation'), equals(FindingType.observation));
-      expect(FindingType.fromString('recommendation'), equals(FindingType.recommendation));
+      expect(FindingType.fromString('observation'),
+          equals(FindingType.observation));
+      expect(FindingType.fromString('recommendation'),
+          equals(FindingType.recommendation));
     });
 
     test('fromString returns observation for unknown', () {
-      expect(FindingType.fromString('unknown'), equals(FindingType.observation));
+      expect(
+          FindingType.fromString('unknown'), equals(FindingType.observation));
     });
   });
 
@@ -832,7 +839,8 @@ void main() {
         createdAt: now,
       );
 
-      expect(run.toString(), equals('EvaluationRun(run-ts, status: EvaluationStatus.failed)'));
+      expect(run.toString(),
+          equals('EvaluationRun(run-ts, status: EvaluationStatus.failed)'));
     });
 
     test('isComplete returns false for failed', () {
@@ -1102,7 +1110,8 @@ void main() {
 
       expect(output.dimensionScores, equals({'d1': 0.9}));
       expect(output.findings, hasLength(1));
-      expect(output.findings.first.findingType, equals(FindingType.recommendation));
+      expect(output.findings.first.findingType,
+          equals(FindingType.recommendation));
       expect(output.evidenceRefs, equals(['ev-1']));
       expect(output.metrics['processed'], equals(50));
     });

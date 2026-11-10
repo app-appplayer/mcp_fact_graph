@@ -370,8 +370,7 @@ void main() {
 
     test('generateTimeBased creates correct key', () {
       final timestamp = DateTime(2024, 6, 15, 14, 30);
-      final key =
-          IdempotencyKeyStrategy.generateTimeBased('job-1', timestamp);
+      final key = IdempotencyKeyStrategy.generateTimeBased('job-1', timestamp);
       expect(key, equals('job-1:2024-06-15'));
     });
 
@@ -383,8 +382,8 @@ void main() {
     });
 
     test('generateContentBased creates correct key', () {
-      final key = IdempotencyKeyStrategy.generateContentBased(
-          'ingest', 'sha256abc');
+      final key =
+          IdempotencyKeyStrategy.generateContentBased('ingest', 'sha256abc');
       expect(key, equals('ingest:sha256abc'));
     });
 
@@ -400,8 +399,8 @@ void main() {
     });
 
     test('generateRequestBased with different inputs', () {
-      final key = IdempotencyKeyStrategy.generateRequestBased(
-          'admin', 'request-12345');
+      final key =
+          IdempotencyKeyStrategy.generateRequestBased('admin', 'request-12345');
       expect(key, equals('admin:request-12345'));
     });
   });

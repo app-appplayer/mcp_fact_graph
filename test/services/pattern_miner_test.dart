@@ -100,8 +100,7 @@ void main() {
         () async {
       final facts = _InMemoryFactStorage();
       final port = _CollectingPatternsPort();
-      final miner =
-          PatternMiner(factStorage: facts, patternStorage: port);
+      final miner = PatternMiner(factStorage: facts, patternStorage: port);
 
       final base = DateTime(2026, 1, 1);
       for (var i = 0; i < 4; i++) {
@@ -134,8 +133,7 @@ void main() {
     test('returns empty when below threshold', () async {
       final facts = _InMemoryFactStorage();
       final port = _CollectingPatternsPort();
-      final miner =
-          PatternMiner(factStorage: facts, patternStorage: port);
+      final miner = PatternMiner(factStorage: facts, patternStorage: port);
 
       await facts.saveFact(_makeFact(
         factId: 'f0',
@@ -178,8 +176,7 @@ void main() {
         () async {
       final facts = _InMemoryFactStorage();
       final port = _CollectingPatternsPort();
-      final miner =
-          PatternMiner(factStorage: facts, patternStorage: port);
+      final miner = PatternMiner(factStorage: facts, patternStorage: port);
 
       final base = DateTime(2026, 1, 1);
       // user-1 has both expense and schedule.
@@ -220,8 +217,7 @@ void main() {
     test('does not emit when only one entity has the pair', () async {
       final facts = _InMemoryFactStorage();
       final port = _CollectingPatternsPort();
-      final miner =
-          PatternMiner(factStorage: facts, patternStorage: port);
+      final miner = PatternMiner(factStorage: facts, patternStorage: port);
 
       final base = DateTime(2026, 1, 1);
       await facts.saveFact(_makeFact(
@@ -243,12 +239,10 @@ void main() {
   });
 
   group('PatternMiner.mineTemporal', () {
-    test('detects daily cadence for repeated factType on an entity',
-        () async {
+    test('detects daily cadence for repeated factType on an entity', () async {
       final facts = _InMemoryFactStorage();
       final port = _CollectingPatternsPort();
-      final miner =
-          PatternMiner(factStorage: facts, patternStorage: port);
+      final miner = PatternMiner(factStorage: facts, patternStorage: port);
 
       final base = DateTime(2026, 1, 1, 9, 0, 0);
       for (var i = 0; i < 5; i++) {
@@ -275,8 +269,7 @@ void main() {
     test('skips irregular streams', () async {
       final facts = _InMemoryFactStorage();
       final port = _CollectingPatternsPort();
-      final miner =
-          PatternMiner(factStorage: facts, patternStorage: port);
+      final miner = PatternMiner(factStorage: facts, patternStorage: port);
 
       final base = DateTime(2026, 1, 1);
       // Very irregular intervals.
@@ -300,8 +293,7 @@ void main() {
         () async {
       final facts = _InMemoryFactStorage();
       final port = _CollectingPatternsPort();
-      final miner =
-          PatternMiner(factStorage: facts, patternStorage: port);
+      final miner = PatternMiner(factStorage: facts, patternStorage: port);
 
       final base = DateTime(2026, 1, 1, 9, 0, 0);
       // Enough facts to trigger frequency AND temporal (daily).

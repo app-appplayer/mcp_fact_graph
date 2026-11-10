@@ -59,6 +59,12 @@ class IngestionInput {
   /// Source metadata.
   final Map<String, dynamic> metadata;
 
+  /// When the content was captured, if that is earlier than now.
+  final DateTime? capturedAt;
+
+  /// Who made the content (the one user in personal mode).
+  final String? author;
+
   const IngestionInput({
     required this.workspaceId,
     required this.content,
@@ -66,6 +72,8 @@ class IngestionInput {
     required this.sourceId,
     required this.sourceType,
     this.metadata = const {},
+    this.capturedAt,
+    this.author,
   });
 }
 

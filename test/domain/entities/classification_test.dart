@@ -7,8 +7,8 @@ void main() {
   // =========================================================================
   group('ClassificationStatus', () {
     test('has all expected values', () {
-      expect(ClassificationStatus.values,
-          contains(ClassificationStatus.proposed));
+      expect(
+          ClassificationStatus.values, contains(ClassificationStatus.proposed));
       expect(ClassificationStatus.values,
           contains(ClassificationStatus.confirmed));
       expect(ClassificationStatus.values,

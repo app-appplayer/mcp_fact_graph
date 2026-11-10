@@ -171,8 +171,7 @@ void main() {
       expect(stored!.candidateId, 'cand-A');
     });
 
-    test('writeFacts with ConsistencyChecker rejects duplicate id',
-        () async {
+    test('writeFacts with ConsistencyChecker rejects duplicate id', () async {
       final guarded = FactsPortAdapter(
         factGraphService: service,
         factStoragePort: storage.facts,

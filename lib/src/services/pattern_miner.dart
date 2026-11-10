@@ -38,8 +38,12 @@ class PatternMiner {
     required FactStoragePort factStorage,
     required bundle.PatternsPort patternStorage,
     this.enabled = true,
+    DateTime Function()? clock,
   })  : _factStorage = factStorage,
-        _patternsPort = patternStorage;
+        _patternsPort = patternStorage,
+        _clock = clock ?? DateTime.now;
+
+  final DateTime Function() _clock;
 
   // ---------------------------------------------------------------------------
   // Public API
@@ -116,7 +120,7 @@ class PatternMiner {
           'occurrences': occurrences,
           'factIds': bucket.factIds.toList(),
         },
-        detectedAt: bucket.lastSeenAt ?? DateTime.now(),
+        detectedAt: bucket.lastSeenAt ?? _clock(),
       );
       await _patternsPort.storePattern(record);
       emitted.add(record);
@@ -183,7 +187,7 @@ class PatternMiner {
           'factTypeB': bucket.factTypeB,
           'entityCount': pairCount,
         },
-        detectedAt: DateTime.now(),
+        detectedAt: _clock(),
       );
       await _patternsPort.storePattern(record);
       emitted.add(record);
@@ -270,14 +274,13 @@ class PatternMiner {
     Duration? withinPeriod,
   }) async {
     final fromDate =
-        withinPeriod == null ? null : DateTime.now().subtract(withinPeriod);
+        withinPeriod == null ? null : _clock().subtract(withinPeriod);
     final facts = await _factStorage.queryFacts(FactQuery(
       workspaceId: workspaceId,
       fromDate: fromDate,
     ));
     return facts
-        .where((f) =>
-            f.status != FactStatus.archived && !f.isRetracted)
+        .where((f) => f.status != FactStatus.archived && !f.isRetracted)
         .toList();
   }
 
@@ -285,10 +288,7 @@ class PatternMiner {
   ///   clamp(log10(n) / 2, 0.5, 1.0).
   double _frequencyConfidence(int occurrences) {
     if (occurrences <= 0) return 0.5;
-    final raw = math.log(occurrences) / math.ln10 / 2.0;
-    if (raw < 0.5) return 0.5;
-    if (raw > 1.0) return 1.0;
-    return raw;
+    return (math.log(occurrences) / math.ln10 / 2.0).clamp(0.5, 1.0);
   }
 
   /// Best-effort periodicity detector. Returns null when deltas are not

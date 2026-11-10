@@ -54,9 +54,9 @@ class EntitiesPortAdapter implements bundle.EntitiesPort {
       fromEntityId: sourceId,
       toEntityId: targetId,
       relationType: relation,
-      status: RelationStatus.confirmed,
-      attributes: Map<String, dynamic>.from(attributes ?? const {})
-        ..putIfAbsent('workspaceId', () => ws),
+      status: RelationStatus.proposed,
+      attributes: Map<String, dynamic>.from(attributes ?? const {}),
+      workspaceId: ws,
       createdAt: DateTime.now(),
     );
     await relationStorage.saveRelation(rel);
@@ -67,13 +67,16 @@ class EntitiesPortAdapter implements bundle.EntitiesPort {
     bundle.EntityQuery query,
   ) async {
     final types = query.types;
+    // A filter applied after the store cannot be combined with its limit.
+    final storeLimit =
+        (query.propertyFilters?.isNotEmpty ?? false) ? null : query.limit;
     final collected = <Entity>[];
 
     if (types == null || types.isEmpty) {
       final q = local.EntityQuery(
         workspaceId: query.workspaceId,
         namePattern: query.nameContains,
-        limit: query.limit,
+        limit: storeLimit,
       );
       collected.addAll(await _entityStoragePort.queryEntities(q));
     } else {
@@ -82,10 +85,10 @@ class EntitiesPortAdapter implements bundle.EntitiesPort {
           workspaceId: query.workspaceId,
           entityType: type,
           namePattern: query.nameContains,
-          limit: query.limit,
+          limit: storeLimit,
         );
         collected.addAll(await _entityStoragePort.queryEntities(q));
-        if (query.limit != null && collected.length >= query.limit!) break;
+        if (storeLimit != null && collected.length >= storeLimit) break;
       }
     }
 
@@ -117,42 +120,11 @@ class EntitiesPortAdapter implements bundle.EntitiesPort {
       return _entityToRecord(existing);
     }
 
-    final survivingEntity = await _factGraphService.getEntity(surviving);
-    final absorbedEntity = await _factGraphService.getEntity(absorbed);
-    if (survivingEntity == null) {
-      throw StateError('Surviving entity not found: $surviving');
-    }
-    if (absorbedEntity == null) {
-      throw StateError('Absorbed entity not found: $absorbed');
-    }
-
-    final mergedAliases = <String>{
-      ...survivingEntity.aliases,
-      absorbedEntity.canonicalName,
-      ...absorbedEntity.aliases,
-    }.toList();
-    final mergedAttributes = <String, dynamic>{
-      ...survivingEntity.attributes,
-      ...absorbedEntity.attributes,
-    };
-    final updatedSurviving = survivingEntity.copyWith(
-      aliases: mergedAliases,
-      attributes: mergedAttributes,
-      sourceCandidateIds: [
-        ...survivingEntity.sourceCandidateIds,
-        ...absorbedEntity.sourceCandidateIds,
-      ],
-      updatedAt: DateTime.now(),
+    final merged = await _factGraphService.mergeEntities(
+      survivingId: surviving,
+      absorbedId: absorbed,
     );
-    await _entityStoragePort.saveEntity(updatedSurviving);
-
-    final archivedAbsorbed = absorbedEntity.copyWith(
-      status: EntityStatus.merged,
-      updatedAt: DateTime.now(),
-    );
-    await _entityStoragePort.saveEntity(archivedAbsorbed);
-
-    return _entityToRecord(updatedSurviving);
+    return _entityToRecord(merged);
   }
 
   bundle.EntityRecord _entityToRecord(Entity entity) {

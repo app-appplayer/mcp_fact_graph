@@ -25,8 +25,8 @@ void main() {
     test('fromString returns needsReview for invalid values', () {
       expect(ValidationResult.fromString('unknown'),
           equals(ValidationResult.needsReview));
-      expect(
-          ValidationResult.fromString(''), equals(ValidationResult.needsReview));
+      expect(ValidationResult.fromString(''),
+          equals(ValidationResult.needsReview));
       expect(ValidationResult.fromString('PASSED'),
           equals(ValidationResult.needsReview));
     });
@@ -253,8 +253,10 @@ void main() {
         description: 'Test',
       );
 
-      expect(issue.toString(),
-          equals('ValidationIssue(iss-str, ValidationIssueType.contradiction, IssueSeverity.error)'));
+      expect(
+          issue.toString(),
+          equals(
+              'ValidationIssue(iss-str, ValidationIssueType.contradiction, IssueSeverity.error)'));
     });
 
     test('equality compares by issueId', () {
@@ -414,8 +416,8 @@ void main() {
       expect(rv.extractedClaims.first.verificationStatus,
           equals(ClaimStatus.supported));
       expect(rv.issues.length, equals(1));
-      expect(rv.issues.first.issueType,
-          equals(ValidationIssueType.hallucination));
+      expect(
+          rv.issues.first.issueType, equals(ValidationIssueType.hallucination));
       expect(rv.result, equals(ValidationResult.failed));
       expect(rv.sanitizedResponse, equals('Clean response'));
       expect(rv.policyVersion, equals('3.0.0'));
@@ -544,7 +546,9 @@ void main() {
       expect(copy.metadata, equals({'changed': true}));
     });
 
-    test('copyWith preserves result, sanitizedResponse, durationMs, metadata when not specified', () {
+    test(
+        'copyWith preserves result, sanitizedResponse, durationMs, metadata when not specified',
+        () {
       final rv = ResponseValidation(
         validationId: 'rv-preserve',
         workspaceId: 'ws-1',
@@ -916,8 +920,10 @@ void main() {
         createdAt: now,
       );
 
-      expect(rv.toString(),
-          equals('ResponseValidation(rv-str, result: ValidationResult.failed, claims: 1, issues: 1)'));
+      expect(
+          rv.toString(),
+          equals(
+              'ResponseValidation(rv-str, result: ValidationResult.failed, claims: 1, issues: 1)'));
     });
 
     test('equality compares by validationId', () {

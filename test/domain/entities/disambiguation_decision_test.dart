@@ -76,7 +76,8 @@ void main() {
       expect(decision.decisionId, equals('dec-2'));
       expect(decision.decisionType, equals(DecisionType.link));
       expect(decision.contextHash, equals('hash-xyz'));
-      expect(decision.context, equals({'source': 'receipt', 'type': 'expense'}));
+      expect(
+          decision.context, equals({'source': 'receipt', 'type': 'expense'}));
       expect(decision.choice, equals({'projectId': 'proj-1'}));
       expect(decision.rationale, equals('Belongs to project X'));
       expect(decision.applicationCount, equals(5));
@@ -109,7 +110,8 @@ void main() {
       expect(decision.rationale, equals('Should be separate'));
       expect(decision.applicationCount, equals(3));
       expect(decision.workspaceId, equals('ws-2'));
-      expect(decision.createdAt, equals(DateTime.parse('2024-01-15T10:30:00.000')));
+      expect(decision.createdAt,
+          equals(DateTime.parse('2024-01-15T10:30:00.000')));
       expect(
         decision.lastAppliedAt,
         equals(DateTime.parse('2024-01-16T12:00:00.000')),
@@ -387,7 +389,8 @@ void main() {
       expect(similarity, equals(0.0));
     });
 
-    test('calculateContextSimilarity with key not present in other context', () {
+    test('calculateContextSimilarity with key not present in other context',
+        () {
       final decision = DisambiguationDecision(
         decisionId: 'dec-missing',
         decisionType: DecisionType.confirm,

@@ -114,7 +114,8 @@ void main() {
 
       expect(restored.id, equals(original.id));
       expect(restored.type, equals(original.type));
-      expect(restored.content['definition'], equals(original.content['definition']));
+      expect(restored.content['definition'],
+          equals(original.content['definition']));
       expect(restored.confidence, equals(original.confidence));
       expect(restored.tags, equals(original.tags));
     });
@@ -232,7 +233,8 @@ void main() {
       expect(json['confidence'], equals(0.9));
       expect(json['source'], isA<Map>());
       expect(json['validFrom'], equals(DateTime(2024, 1, 1).toIso8601String()));
-      expect(json['validUntil'], equals(DateTime(2025, 1, 1).toIso8601String()));
+      expect(
+          json['validUntil'], equals(DateTime(2025, 1, 1).toIso8601String()));
       expect(json['metadata'], equals({'v': 1}));
       expect(json['tags'], equals(['tag1']));
     });
@@ -298,7 +300,8 @@ void main() {
         content: {'b': 2},
         claim: claim,
         confidence: 0.99,
-        source: FactSource(type: SourceType.api, uri: 'https://api.example.com'),
+        source:
+            FactSource(type: SourceType.api, uri: 'https://api.example.com'),
         validFrom: newDate,
         validUntil: DateTime(2025, 1, 1),
         metadata: {'new': true},
@@ -372,7 +375,8 @@ void main() {
       expect(NodeType.fromString('entity'), equals(NodeType.entity));
       expect(NodeType.fromString('concept'), equals(NodeType.concept));
       expect(NodeType.fromString('event'), equals(NodeType.event));
-      expect(NodeType.fromString('relationship'), equals(NodeType.relationship));
+      expect(
+          NodeType.fromString('relationship'), equals(NodeType.relationship));
       expect(NodeType.fromString('rule'), equals(NodeType.rule));
       expect(NodeType.fromString('query'), equals(NodeType.query));
     });
@@ -467,7 +471,8 @@ void main() {
 
       expect(json['uri'], equals('file://doc.pdf'));
       expect(json['name'], equals('Doc'));
-      expect(json['timestamp'], equals(DateTime(2024, 6, 15).toIso8601String()));
+      expect(
+          json['timestamp'], equals(DateTime(2024, 6, 15).toIso8601String()));
       expect(json['reliability'], equals(0.9));
     });
   });

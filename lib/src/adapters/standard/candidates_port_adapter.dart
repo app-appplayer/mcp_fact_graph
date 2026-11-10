@@ -136,9 +136,8 @@ class CandidatesPortAdapter implements bundle.CandidatesPort {
     });
     final candidate = local.Candidate(
       candidateId: record.id.isEmpty ? _generateId('cand') : record.id,
-      workspaceId: record.workspaceId.isEmpty
-          ? _defaultWorkspaceId
-          : record.workspaceId,
+      workspaceId:
+          record.workspaceId.isEmpty ? _defaultWorkspaceId : record.workspaceId,
       objectType: record.type,
       status: _toLocalStatus(record.status),
       fields: fields,

@@ -76,8 +76,11 @@ void main() {
     });
 
     test('the status set has no retracted member', () {
+      // Withdrawal is `retractedAt`, not a status.
+      expect(
+          FactStatus.values.map((s) => s.name), isNot(contains('retracted')));
       expect(FactStatus.values.map((s) => s.name),
-          ['confirmed', 'reclassified', 'archived']);
+          containsAll(['confirmed', 'reclassified', 'archived']));
     });
   });
 
@@ -90,22 +93,21 @@ void main() {
 
     test('without asOf, retracted facts are left out', () async {
       await store.saveFact(fact('live'));
-      await store.saveFact(fact('gone',
-          retractedAt: day(2)));
+      await store.saveFact(fact('gone', retractedAt: day(2)));
       expect(await ids(const FactQuery()), ['live']);
     });
 
     test('includeRetracted asks for them explicitly', () async {
       await store.saveFact(fact('live'));
       await store.saveFact(fact('gone', retractedAt: day(2)));
-      expect(await ids(const FactQuery(includeRetracted: true)),
-          ['gone', 'live']);
+      expect(
+          await ids(const FactQuery(includeRetracted: true)), ['gone', 'live']);
     });
 
     test('a retracted fact keeps its stored status', () async {
       await store.saveFact(fact('gone', retractedAt: day(2)));
-      final all = await store.queryFacts(
-          const FactQuery(includeRetracted: true));
+      final all =
+          await store.queryFacts(const FactQuery(includeRetracted: true));
       expect(all.single.status, FactStatus.confirmed);
     });
 
@@ -116,11 +118,8 @@ void main() {
       expect(await ids(FactQuery(asOf: day(5))), ['early', 'late']);
     });
 
-    test('asOf: a retracted fact is visible before retractedAt only',
-        () async {
-      await store.saveFact(fact('r',
-          createdAt: day(1),
-          retractedAt: day(4)));
+    test('asOf: a retracted fact is visible before retractedAt only', () async {
+      await store.saveFact(fact('r', createdAt: day(1), retractedAt: day(4)));
       expect(await ids(FactQuery(asOf: day(3))), ['r']);
       expect(await ids(FactQuery(asOf: day(4))), isEmpty);
       expect(await ids(FactQuery(asOf: day(9))), isEmpty);
@@ -165,8 +164,8 @@ void main() {
 
     test('retractFact keeps provenance and records who and when', () async {
       await storage.facts.saveFact(fact('f1'));
-      final r = await service.retractFact('f1',
-          retractedBy: 'user:jsha', at: day(2));
+      final r =
+          await service.retractFact('f1', retractedBy: 'user:jsha', at: day(2));
       expect(r.isRetracted, isTrue);
       expect(r.status, FactStatus.confirmed);
       expect(r.retractedAt, day(2));
@@ -199,9 +198,7 @@ void main() {
   group('ConsistencyChecker', () {
     test('a retracted sibling does not conflict', () async {
       final store = InMemoryFactStorage();
-      await store.saveFact(fact('old',
-          payload: {'v': 1},
-          retractedAt: day(1)));
+      await store.saveFact(fact('old', payload: {'v': 1}, retractedAt: day(1)));
       final checker = ConsistencyChecker(storage: store);
       expect(await checker.check(fact('new', payload: {'v': 2})), isNull);
     });
@@ -246,8 +243,7 @@ void main() {
 
     test('a query without asOf leaves out retracted facts', () async {
       await storage.facts.saveFact(fact('live'));
-      await storage.facts.saveFact(
-          fact('gone', retractedAt: day(2)));
+      await storage.facts.saveFact(fact('gone', retractedAt: day(2)));
       final now =
           await adapter.queryFacts(const bundle.FactQuery(workspaceId: 'ws1'));
       expect(now.map((r) => r.id), ['live']);

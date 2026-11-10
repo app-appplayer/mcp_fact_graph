@@ -30,7 +30,8 @@ class _ScriptedLlm implements bundle.LlmPort {
   @override
   Future<bundle.LlmResponse> complete(bundle.LlmRequest request) async {
     requests.add(request);
-    return respond(requests.length - 1, request.prompt!.substring(_prefix.length));
+    return respond(
+        requests.length - 1, request.prompt!.substring(_prefix.length));
   }
 
   @override
@@ -77,7 +78,8 @@ void main() {
   group('output limit', () {
     test('every request carries the default limit', () async {
       final llm = _ScriptedLlm((_, __) => _reply('[]'));
-      await LlmEvidencePort(llm: llm).extractFragments('some text', 'text/plain');
+      await LlmEvidencePort(llm: llm)
+          .extractFragments('some text', 'text/plain');
       expect(llm.requests.single.maxTokens, 8192);
     });
 
@@ -90,9 +92,9 @@ void main() {
 
     for (final reason in ['length', 'max_tokens']) {
       test('a reply cut off ($reason) falls back and says why', () async {
-        final llm = _ScriptedLlm(
-            (_, __) => _reply(_unit('cut').replaceAll('{', '[{').substring(0, 20),
-                finishReason: reason));
+        final llm = _ScriptedLlm((_, __) => _reply(
+            _unit('cut').replaceAll('{', '[{').substring(0, 20),
+            finishReason: reason));
         final reasons = <Object>[];
         final out = await LlmEvidencePort(llm: llm, onFallback: reasons.add)
             .extractFragments('We will ship on Friday.', 'text/plain');

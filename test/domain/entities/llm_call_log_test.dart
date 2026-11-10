@@ -134,13 +134,11 @@ void main() {
       final after = DateTime.now();
 
       expect(
-        log.createdAt.isAfter(before) ||
-            log.createdAt.isAtSameMomentAs(before),
+        log.createdAt.isAfter(before) || log.createdAt.isAtSameMomentAs(before),
         isTrue,
       );
       expect(
-        log.createdAt.isBefore(after) ||
-            log.createdAt.isAtSameMomentAs(after),
+        log.createdAt.isBefore(after) || log.createdAt.isAtSameMomentAs(after),
         isTrue,
       );
     });

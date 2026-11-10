@@ -495,7 +495,10 @@ void main() {
       // New accuracy: 10 / (10+1) = 10/11
       expect(updated.accuracy, closeTo(10 / 11, 0.001));
       // updatedAt should be updated
-      expect(updated.updatedAt.isAfter(now) || updated.updatedAt.isAtSameMomentAs(now), isTrue);
+      expect(
+          updated.updatedAt.isAfter(now) ||
+              updated.updatedAt.isAtSameMomentAs(now),
+          isTrue);
     });
 
     test('recordSuccess from zero counts', () {

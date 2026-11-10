@@ -30,11 +30,15 @@ class EntityResolutionInput {
   /// Known attributes.
   final Map<String, dynamic>? attributes;
 
+  /// Workspace the name is resolved in; null looks across workspaces.
+  final String? workspaceId;
+
   const EntityResolutionInput({
     required this.name,
     this.typeHint,
     this.context,
     this.attributes,
+    this.workspaceId,
   });
 }
 

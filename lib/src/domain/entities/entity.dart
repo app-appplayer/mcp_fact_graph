@@ -3,6 +3,44 @@
 /// Represents resolved entities (persons, places, things) in the graph.
 library;
 
+import '../../services/text_terms.dart' show TextTerms;
+
+/// Normal form used to compare entity names: trimmed, inner whitespace
+/// collapsed to one space, lower-cased.
+String normalizeEntityName(String name) =>
+    name.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+
+/// Whether the normalised [name] occurs in the normalised [text] as a
+/// mention. A name that begins or ends with a letter or digit of a script
+/// that separates words with spaces must begin and end at a word boundary in
+/// the text (`lee` is not mentioned in `fleet`); a name whose ends are Han,
+/// Hiragana, Katakana or Hangul, scripts without word boundaries, matches
+/// anywhere (a Hangul name followed by a particle is still a mention).
+bool nameOccursIn(String text, String name) {
+  if (name.isEmpty) return false;
+  var from = 0;
+  while (true) {
+    final at = text.indexOf(name, from);
+    if (at < 0) return false;
+    if (mentionBoundaryHolds(text, at, at + name.length)) return true;
+    from = at + 1;
+  }
+}
+
+/// Whether the occurrence of a name at `text[start..end)` stands at word
+/// boundaries where its script needs them (see [nameOccursIn]).
+bool mentionBoundaryHolds(String text, int start, int end) {
+  bool wordChar(int r) => !TextTerms.isCjk(r) && TextTerms.isLetterOrDigit(r);
+  final first = text.codeUnitAt(start), last = text.codeUnitAt(end - 1);
+  if (wordChar(first) && start > 0 && wordChar(text.codeUnitAt(start - 1))) {
+    return false;
+  }
+  if (wordChar(last) && end < text.length && wordChar(text.codeUnitAt(end))) {
+    return false;
+  }
+  return true;
+}
+
 /// Entity represents a resolved real-world object in the fact graph.
 ///
 /// Entities are created through entity resolution from candidates.

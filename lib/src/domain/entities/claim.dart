@@ -88,8 +88,7 @@ class VerifiableClaim {
       claimId: json['claimId'] as String? ?? '',
       workspaceId: json['workspaceId'] as String? ?? 'default',
       statement: json['statement'] as String? ?? '',
-      claimType: ClaimType.fromString(
-          json['claimType'] as String? ?? 'fact'),
+      claimType: ClaimType.fromString(json['claimType'] as String? ?? 'fact'),
       subject: json['subject'] as String?,
       predicate: json['predicate'] as String?,
       object: json['object'] as String?,
@@ -189,12 +188,10 @@ class VerifiableClaim {
   }
 
   /// Check if claim is supported.
-  bool get isSupported =>
-      verificationStatus == ClaimStatus.supported;
+  bool get isSupported => verificationStatus == ClaimStatus.supported;
 
   /// Check if claim is conflicting.
-  bool get isConflicting =>
-      verificationStatus == ClaimStatus.conflicting;
+  bool get isConflicting => verificationStatus == ClaimStatus.conflicting;
 
   @override
   String toString() => 'VerifiableClaim($claimId, status: $verificationStatus)';
@@ -306,7 +303,32 @@ enum ClaimStatus {
   unverifiable,
 
   /// Explicitly uncertain.
-  speculation;
+  speculation,
+
+  // The lifecycle of the claim (state machine reference). The values above are
+  // verification verdicts; `lifecycleState` says which lifecycle state each
+  // stands for.
+
+  /// Just extracted from a response.
+  extracted,
+
+  /// Validated against the fact graph.
+  validated,
+
+  /// Rejected.
+  rejected,
+
+  /// Waiting for more evidence.
+  deferred,
+
+  /// Contradicted by another claim.
+  disputed,
+
+  /// A dispute settled.
+  resolved,
+
+  /// Handed to pattern mining.
+  patternInput;
 
   static ClaimStatus fromString(String value) {
     return ClaimStatus.values.firstWhere(

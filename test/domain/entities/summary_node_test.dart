@@ -106,8 +106,8 @@ void main() {
     });
 
     test('constructor with all fields', () {
-      final period =
-          SummaryPeriod(start: DateTime(2024, 1, 1), end: DateTime(2024, 6, 30));
+      final period = SummaryPeriod(
+          start: DateTime(2024, 1, 1), end: DateTime(2024, 6, 30));
       final scope = SummaryScope(
         scopeType: 'entity',
         entityId: 'ent-1',
@@ -154,8 +154,8 @@ void main() {
     });
 
     test('toJson populated with all fields', () {
-      final period =
-          SummaryPeriod(start: DateTime(2024, 1, 1), end: DateTime(2024, 6, 30));
+      final period = SummaryPeriod(
+          start: DateTime(2024, 1, 1), end: DateTime(2024, 6, 30));
       final scope = SummaryScope(
         scopeType: 'entity',
         entityId: 'ent-3',
@@ -220,7 +220,8 @@ void main() {
       final scope = SummaryScope(
         scopeType: 'entity',
         entityId: 'ent-1',
-        period: SummaryPeriod(start: DateTime(2024, 1, 1), end: DateTime(2024, 6, 30)),
+        period: SummaryPeriod(
+            start: DateTime(2024, 1, 1), end: DateTime(2024, 6, 30)),
         topicId: 'topic-1',
       );
 
@@ -530,7 +531,8 @@ void main() {
       final newScope = SummaryScope(
         scopeType: 'entity',
         entityId: 'ent-new',
-        period: SummaryPeriod(start: DateTime(2024, 1, 1), end: DateTime(2024, 6, 30)),
+        period: SummaryPeriod(
+            start: DateTime(2024, 1, 1), end: DateTime(2024, 6, 30)),
         topicId: 'topic-new',
       );
 
@@ -612,7 +614,8 @@ void main() {
       final scope = SummaryScope(
         scopeType: 'topic',
         entityId: 'ent-rt',
-        period: SummaryPeriod(start: DateTime(2024, 1, 1), end: DateTime(2024, 6, 30)),
+        period: SummaryPeriod(
+            start: DateTime(2024, 1, 1), end: DateTime(2024, 6, 30)),
         topicId: 'topic-rt',
       );
 

@@ -94,9 +94,7 @@ class MockFactStoragePort implements FactStoragePort {
 
   @override
   Future<List<Fact>> getFactsForEntity(String entityId) async {
-    return _facts.values
-        .where((f) => f.entityRefs.contains(entityId))
-        .toList();
+    return _facts.values.where((f) => f.entityRefs.contains(entityId)).toList();
   }
 
   @override
@@ -123,8 +121,7 @@ class MockClaimVerificationPort implements ClaimVerificationPort {
   ClaimVerificationResult? verifyResult;
 
   @override
-  Future<ClaimVerificationResult> verify(
-      ClaimVerificationInput input) async {
+  Future<ClaimVerificationResult> verify(ClaimVerificationInput input) async {
     return verifyResult ??
         const ClaimVerificationResult(
           verdict: 'supported',
@@ -225,8 +222,7 @@ void main() {
           query: 'query',
         );
 
-        final stored =
-            await contextStorage.getContextBundle(bundle.bundleId);
+        final stored = await contextStorage.getContextBundle(bundle.bundleId);
         expect(stored, isNotNull);
       });
 
@@ -247,16 +243,14 @@ void main() {
           query: 'query',
         );
 
-        final result =
-            await serviceWithAll.getContextBundle(bundle.bundleId);
+        final result = await serviceWithAll.getContextBundle(bundle.bundleId);
 
         expect(result, isNotNull);
         expect(result!.bundleId, equals(bundle.bundleId));
       });
 
       test('returns null when not found', () async {
-        final result =
-            await serviceWithAll.getContextBundle('nonexistent');
+        final result = await serviceWithAll.getContextBundle('nonexistent');
 
         expect(result, isNull);
       });
@@ -318,8 +312,7 @@ void main() {
           scope: const SummaryScope(scopeType: 'period'),
         );
 
-        final stored =
-            await contextStorage.getSummaryNode(summary.summaryId);
+        final stored = await contextStorage.getSummaryNode(summary.summaryId);
         expect(stored, isNotNull);
       });
     });
@@ -348,8 +341,8 @@ void main() {
         // Delay to ensure unique timestamp-based ID generation
         await Future.delayed(const Duration(milliseconds: 2));
 
-        final refreshed = await serviceWithAll
-            .refreshSummary(originalSummary.summaryId);
+        final refreshed =
+            await serviceWithAll.refreshSummary(originalSummary.summaryId);
 
         expect(refreshed.summaryText, equals('Updated summary.'));
         expect(refreshed.summaryId, isNot(equals(originalSummary.summaryId)));
@@ -378,8 +371,8 @@ void main() {
 
         await serviceWithAll.refreshSummary(originalSummary.summaryId);
 
-        final staleNode = await contextStorage
-            .getSummaryNode(originalSummary.summaryId);
+        final staleNode =
+            await contextStorage.getSummaryNode(originalSummary.summaryId);
         expect(staleNode!.status, equals(SummaryStatus.stale));
       });
 
@@ -437,8 +430,7 @@ void main() {
         );
 
         for (final claim in claims) {
-          expect(
-              claim.verificationStatus, equals(ClaimStatus.pending));
+          expect(claim.verificationStatus, equals(ClaimStatus.pending));
         }
       });
 
@@ -457,7 +449,8 @@ void main() {
       test('filters short statements', () async {
         final claims = await serviceWithAll.verifyClaims(
           workspaceId: 'ws-1',
-          responseText: 'Short. This is a longer statement for testing purposes.',
+          responseText:
+              'Short. This is a longer statement for testing purposes.',
         );
 
         // "Short" is under 10 characters and should be filtered
@@ -497,8 +490,7 @@ void main() {
 
         // Claims without evidence are pending
         for (final claim in pending) {
-          expect(
-              claim.verificationStatus, equals(ClaimStatus.pending));
+          expect(claim.verificationStatus, equals(ClaimStatus.pending));
         }
       });
     });
@@ -653,8 +645,8 @@ void main() {
           scope: const SummaryScope(scopeType: 'period'),
         );
 
-        expect(summary.summaryText,
-            equals('Spent 15 on lunch and 30 on dinner.'));
+        expect(
+            summary.summaryText, equals('Spent 15 on lunch and 30 on dinner.'));
         expect(summary.coversFactIds, contains('fact-s1'));
         expect(summary.coversFactIds, contains('fact-s2'));
         expect(summary.summaryId, startsWith('sum_'));
@@ -704,16 +696,14 @@ void main() {
           scope: const SummaryScope(scopeType: 'period'),
         );
 
-        final result =
-            await serviceWithAll.getSummaryNode(summary.summaryId);
+        final result = await serviceWithAll.getSummaryNode(summary.summaryId);
         expect(result, isNotNull);
         expect(result!.summaryId, equals(summary.summaryId));
         expect(result.workspaceId, equals('ws-1'));
       });
 
       test('returns null for non-existent summary', () async {
-        final result =
-            await serviceWithAll.getSummaryNode('non-existent');
+        final result = await serviceWithAll.getSummaryNode('non-existent');
         expect(result, isNull);
       });
     });
@@ -763,7 +753,8 @@ void main() {
     });
 
     group('verifyClaims - additional coverage', () {
-      test('verifies claims with existing evidence and returns supported status',
+      test(
+          'verifies claims with existing evidence and returns supported status',
           () async {
         final fact = Fact(
           factId: 'fact-ev1',
@@ -853,7 +844,8 @@ void main() {
       test('pending status when evidence IDs are empty list', () async {
         final claims = await serviceWithAll.verifyClaims(
           workspaceId: 'ws-1',
-          responseText: 'A claim about something important that is long enough.',
+          responseText:
+              'A claim about something important that is long enough.',
           evidenceIds: [],
         );
 

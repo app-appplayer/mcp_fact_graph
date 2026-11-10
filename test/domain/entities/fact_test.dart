@@ -11,7 +11,8 @@ void main() {
 
     test('fromString returns correct value', () {
       expect(FactStatus.fromString('confirmed'), equals(FactStatus.confirmed));
-      expect(FactStatus.fromString('reclassified'), equals(FactStatus.reclassified));
+      expect(FactStatus.fromString('reclassified'),
+          equals(FactStatus.reclassified));
       expect(FactStatus.fromString('archived'), equals(FactStatus.archived));
     });
 

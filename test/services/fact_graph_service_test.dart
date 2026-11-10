@@ -4,7 +4,6 @@ import 'package:test/test.dart';
 import 'package:mcp_fact_graph/mcp_fact_graph.dart';
 import 'package:mcp_fact_graph/src/ports/storage_port.dart';
 // Internal ports — accessed via src path since they are not barrel-exported.
-import 'package:mcp_fact_graph/src/ports/llm_port.dart';
 
 // Mock CandidateStoragePort
 class MockCandidateStoragePort implements CandidateStoragePort {
@@ -72,17 +71,13 @@ class MockEntityStoragePort implements EntityStoragePort {
 
   @override
   Future<List<Entity>> findByName(String query) async {
-    return _entities.values
-        .where((e) => e.matchesName(query))
-        .toList();
+    return _entities.values.where((e) => e.matchesName(query)).toList();
   }
 
   @override
   Future<List<Entity>> getRelated(String entityId) async {
     // Return all entities except the one requested
-    return _entities.values
-        .where((e) => e.entityId != entityId)
-        .toList();
+    return _entities.values.where((e) => e.entityId != entityId).toList();
   }
 
   @override
@@ -119,9 +114,7 @@ class MockFactStoragePort implements FactStoragePort {
 
   @override
   Future<List<Fact>> getFactsForEntity(String entityId) async {
-    return _facts.values
-        .where((f) => f.entityRefs.contains(entityId))
-        .toList();
+    return _facts.values.where((f) => f.entityRefs.contains(entityId)).toList();
   }
 
   @override
@@ -177,8 +170,7 @@ class MockEntityResolutionPort implements EntityResolutionPort {
   }
 
   @override
-  Future<List<EntityMatch>> findMatches(
-      String query, String entityType) async {
+  Future<List<EntityMatch>> findMatches(String query, String entityType) async {
     return [];
   }
 }
@@ -208,12 +200,16 @@ void main() {
         factStorage: factStorage,
         viewStorage: viewStorage,
         entityResolver: entityResolver,
+        // These cases exercise other behaviour with sparse fixtures; the
+        // minimum-field rule has its own tests.
+        minimumFields: const {},
       );
       serviceWithoutResolver = FactGraphService(
         candidateStorage: candidateStorage,
         entityStorage: entityStorage,
         factStorage: factStorage,
         viewStorage: viewStorage,
+        minimumFields: const {},
       );
     });
 
@@ -314,8 +310,7 @@ void main() {
       });
 
       test('returns null when not found', () async {
-        final result =
-            await serviceWithResolver.getCandidate('nonexistent');
+        final result = await serviceWithResolver.getCandidate('nonexistent');
 
         expect(result, isNull);
       });
@@ -390,8 +385,8 @@ void main() {
           ],
         );
 
-        final result = await serviceWithResolver
-            .confirmCandidate(candidate.candidateId);
+        final result =
+            await serviceWithResolver.confirmCandidate(candidate.candidateId);
 
         expect(result.factId, isNotNull);
         expect(result.entityId, isNotNull);
@@ -419,8 +414,8 @@ void main() {
           ],
         );
 
-        final result = await serviceWithResolver
-            .confirmCandidate(candidate.candidateId);
+        final result =
+            await serviceWithResolver.confirmCandidate(candidate.candidateId);
 
         expect(result.entityId, equals('existing-entity'));
       });
@@ -447,8 +442,8 @@ void main() {
           ],
         );
 
-        final result = await serviceWithResolver
-            .confirmCandidate(candidate.candidateId);
+        final result =
+            await serviceWithResolver.confirmCandidate(candidate.candidateId);
 
         expect(result.entityId, isNull);
       });
@@ -469,8 +464,8 @@ void main() {
           ],
         );
 
-        final result = await serviceWithResolver
-            .confirmCandidate(candidate.candidateId);
+        final result =
+            await serviceWithResolver.confirmCandidate(candidate.candidateId);
 
         expect(result.entityId, isNull);
       });
@@ -482,8 +477,7 @@ void main() {
           fragments: [],
         );
 
-        await serviceWithoutResolver
-            .confirmCandidate(candidate.candidateId);
+        await serviceWithoutResolver.confirmCandidate(candidate.candidateId);
 
         final updated =
             await candidateStorage.getCandidate(candidate.candidateId);
@@ -505,8 +499,8 @@ void main() {
           fragments: [],
         );
 
-        await serviceWithoutResolver
-            .confirmCandidate(candidate.candidateId, policyVersion: 'v2.0');
+        await serviceWithoutResolver.confirmCandidate(candidate.candidateId,
+            policyVersion: 'v2.0');
 
         // Verify fact was created (by checking resultingIds on updated candidate)
         final updated =
@@ -524,8 +518,8 @@ void main() {
           fragments: [],
         );
 
-        final rejected = await serviceWithResolver
-            .rejectCandidate(candidate.candidateId);
+        final rejected =
+            await serviceWithResolver.rejectCandidate(candidate.candidateId);
 
         expect(rejected.status, equals(CandidateStatus.rejected));
       });
@@ -567,8 +561,7 @@ void main() {
         );
         await entityStorage.saveEntity(entity);
 
-        final results =
-            await serviceWithResolver.findEntitiesByName('Alice');
+        final results = await serviceWithResolver.findEntitiesByName('Alice');
 
         expect(results, hasLength(1));
         expect(results.first.canonicalName, equals('Alice'));
@@ -594,8 +587,7 @@ void main() {
         await entityStorage.saveEntity(entity1);
         await entityStorage.saveEntity(entity2);
 
-        final results =
-            await serviceWithResolver.getRelatedEntities('ent-1');
+        final results = await serviceWithResolver.getRelatedEntities('ent-1');
 
         expect(results, hasLength(1));
         expect(results.first.entityId, equals('ent-2'));
@@ -652,8 +644,7 @@ void main() {
         );
         await factStorage.saveFact(fact);
 
-        final results =
-            await serviceWithResolver.getFactsForEntity('ent-1');
+        final results = await serviceWithResolver.getFactsForEntity('ent-1');
 
         expect(results, hasLength(1));
       });
@@ -898,8 +889,8 @@ void main() {
           ],
         );
 
-        final result = await serviceWithResolver
-            .confirmCandidate(candidate.candidateId);
+        final result =
+            await serviceWithResolver.confirmCandidate(candidate.candidateId);
 
         expect(result.entityId, isNotNull);
         expect(result.entityId, startsWith('ent_'));
@@ -933,8 +924,8 @@ void main() {
           ],
         );
 
-        final result = await serviceWithResolver
-            .confirmCandidate(candidate.candidateId);
+        final result =
+            await serviceWithResolver.confirmCandidate(candidate.candidateId);
 
         expect(result.entityId, isNotNull);
 
@@ -966,8 +957,8 @@ void main() {
           ],
         );
 
-        final result = await serviceWithResolver
-            .confirmCandidate(candidate.candidateId);
+        final result =
+            await serviceWithResolver.confirmCandidate(candidate.candidateId);
 
         final updated =
             await candidateStorage.getCandidate(candidate.candidateId);

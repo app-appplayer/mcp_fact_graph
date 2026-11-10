@@ -56,7 +56,8 @@ void main() {
       );
     });
 
-    bundle.RunRecord sampleRecord(String id, {
+    bundle.RunRecord sampleRecord(
+      String id, {
       bundle.RunStatus status = bundle.RunStatus.completed,
     }) {
       return bundle.RunRecord(

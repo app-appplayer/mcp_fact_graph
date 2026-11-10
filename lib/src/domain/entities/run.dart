@@ -53,7 +53,10 @@ class RunInput {
   final List<String> inputViewIds;
 
   /// Events used as input.
-  final List<String> inputEventIds;
+  final List<String> inputFactIds;
+
+  @Deprecated('Renamed to inputFactIds (a fact was once called an event)')
+  List<String> get inputEventIds => inputFactIds;
 
   /// Additional parameters.
   final Map<String, dynamic> params;
@@ -64,7 +67,7 @@ class RunInput {
     this.scope,
     required this.policyVersion,
     this.inputViewIds = const [],
-    this.inputEventIds = const [],
+    this.inputFactIds = const [],
     this.params = const {},
   });
 
@@ -83,10 +86,11 @@ class RunInput {
               ?.map((e) => e.toString())
               .toList() ??
           [],
-      inputEventIds: (json['inputEventIds'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [],
+      inputFactIds:
+          ((json['inputFactIds'] ?? json['inputEventIds']) as List<dynamic>?)
+                  ?.map((e) => e.toString())
+                  .toList() ??
+              [],
       params: json['params'] as Map<String, dynamic>? ?? {},
     );
   }
@@ -99,7 +103,7 @@ class RunInput {
       if (scope != null) 'scope': scope,
       'policyVersion': policyVersion,
       if (inputViewIds.isNotEmpty) 'inputViewIds': inputViewIds,
-      if (inputEventIds.isNotEmpty) 'inputEventIds': inputEventIds,
+      if (inputFactIds.isNotEmpty) 'inputFactIds': inputFactIds,
       if (params.isNotEmpty) 'params': params,
     };
   }
@@ -111,7 +115,7 @@ class RunInput {
     String? scope,
     String? policyVersion,
     List<String>? inputViewIds,
-    List<String>? inputEventIds,
+    List<String>? inputFactIds,
     Map<String, dynamic>? params,
   }) {
     return RunInput(
@@ -120,7 +124,7 @@ class RunInput {
       scope: scope ?? this.scope,
       policyVersion: policyVersion ?? this.policyVersion,
       inputViewIds: inputViewIds ?? this.inputViewIds,
-      inputEventIds: inputEventIds ?? this.inputEventIds,
+      inputFactIds: inputFactIds ?? this.inputFactIds,
       params: params ?? this.params,
     );
   }
@@ -135,7 +139,10 @@ class RunOutput {
   final List<String> createdArtifactIds;
 
   /// Events modified (if any).
-  final List<String> modifiedEventIds;
+  final List<String> modifiedFactIds;
+
+  @Deprecated('Renamed to modifiedFactIds (a fact was once called an event)')
+  List<String> get modifiedEventIds => modifiedFactIds;
 
   /// Execution metrics.
   final Map<String, dynamic> metrics;
@@ -143,7 +150,7 @@ class RunOutput {
   const RunOutput({
     this.createdViewIds = const [],
     this.createdArtifactIds = const [],
-    this.modifiedEventIds = const [],
+    this.modifiedFactIds = const [],
     this.metrics = const {},
   });
 
@@ -158,7 +165,8 @@ class RunOutput {
               ?.map((e) => e.toString())
               .toList() ??
           [],
-      modifiedEventIds: (json['modifiedEventIds'] as List<dynamic>?)
+      modifiedFactIds: ((json['modifiedFactIds'] ?? json['modifiedEventIds'])
+                  as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],
@@ -172,7 +180,7 @@ class RunOutput {
       if (createdViewIds.isNotEmpty) 'createdViewIds': createdViewIds,
       if (createdArtifactIds.isNotEmpty)
         'createdArtifactIds': createdArtifactIds,
-      if (modifiedEventIds.isNotEmpty) 'modifiedEventIds': modifiedEventIds,
+      if (modifiedFactIds.isNotEmpty) 'modifiedFactIds': modifiedFactIds,
       if (metrics.isNotEmpty) 'metrics': metrics,
     };
   }
@@ -181,13 +189,13 @@ class RunOutput {
   RunOutput copyWith({
     List<String>? createdViewIds,
     List<String>? createdArtifactIds,
-    List<String>? modifiedEventIds,
+    List<String>? modifiedFactIds,
     Map<String, dynamic>? metrics,
   }) {
     return RunOutput(
       createdViewIds: createdViewIds ?? this.createdViewIds,
       createdArtifactIds: createdArtifactIds ?? this.createdArtifactIds,
-      modifiedEventIds: modifiedEventIds ?? this.modifiedEventIds,
+      modifiedFactIds: modifiedFactIds ?? this.modifiedFactIds,
       metrics: metrics ?? this.metrics,
     );
   }

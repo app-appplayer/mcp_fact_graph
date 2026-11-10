@@ -282,8 +282,7 @@ class GateCheck {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is GateCheck && gateId == other.gateId;
+      identical(this, other) || other is GateCheck && gateId == other.gateId;
 
   @override
   int get hashCode => gateId.hashCode;

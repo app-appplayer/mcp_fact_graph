@@ -202,7 +202,8 @@ class Automation {
       jobId: json['jobId'] as String? ?? '',
       name: json['name'] as String? ?? '',
       description: json['description'] as String?,
-      trigger: AutomationTriggerType.fromString(json['trigger'] as String? ?? 'manual'),
+      trigger: AutomationTriggerType.fromString(
+          json['trigger'] as String? ?? 'manual'),
       condition: json['condition'] as String?,
       action: json['action'] as String? ?? '',
       enabled: json['enabled'] as bool? ?? true,

@@ -11,8 +11,8 @@ void main() {
           contains(AutomationTriggerType.schedule));
       expect(AutomationTriggerType.values,
           contains(AutomationTriggerType.condition));
-      expect(AutomationTriggerType.values,
-          contains(AutomationTriggerType.manual));
+      expect(
+          AutomationTriggerType.values, contains(AutomationTriggerType.manual));
       expect(AutomationTriggerType.values.length, equals(3));
     });
 
@@ -196,7 +196,8 @@ void main() {
     });
 
     test('copyWith with no arguments returns equivalent policy', () {
-      const original = RetryPolicy(maxRetries: 2, backoffSeconds: 30, exponentialBackoff: false);
+      const original = RetryPolicy(
+          maxRetries: 2, backoffSeconds: 30, exponentialBackoff: false);
       final copy = original.copyWith();
 
       expect(copy.maxRetries, equals(original.maxRetries));
@@ -362,14 +363,10 @@ void main() {
       expect(auto.retryPolicy.maxRetries, equals(2));
       expect(auto.retryPolicy.backoffSeconds, equals(30));
       expect(auto.workspaceId, equals('ws-2'));
-      expect(auto.createdAt,
-          equals(DateTime.parse('2024-06-15T10:00:00.000')));
-      expect(auto.updatedAt,
-          equals(DateTime.parse('2024-07-15T10:00:00.000')));
-      expect(auto.lastRunAt,
-          equals(DateTime.parse('2024-06-15T10:00:00.000')));
-      expect(auto.nextRunAt,
-          equals(DateTime.parse('2024-07-15T10:00:00.000')));
+      expect(auto.createdAt, equals(DateTime.parse('2024-06-15T10:00:00.000')));
+      expect(auto.updatedAt, equals(DateTime.parse('2024-07-15T10:00:00.000')));
+      expect(auto.lastRunAt, equals(DateTime.parse('2024-06-15T10:00:00.000')));
+      expect(auto.nextRunAt, equals(DateTime.parse('2024-07-15T10:00:00.000')));
     });
 
     test('fromJson empty/missing fields uses defaults', () {
@@ -653,7 +650,8 @@ void main() {
       expect(enabled.jobId, equals('job-en'));
       expect(enabled.name, equals('Enable Test'));
       // updatedAt should be updated (will be close to DateTime.now())
-      expect(enabled.updatedAt.isAfter(now) || enabled.updatedAt == now, isTrue);
+      expect(
+          enabled.updatedAt.isAfter(now) || enabled.updatedAt == now, isTrue);
     });
 
     test('disable creates disabled copy', () {

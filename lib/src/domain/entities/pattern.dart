@@ -63,6 +63,14 @@ class Pattern {
   /// Additional metadata.
   final Map<String, dynamic> metadata;
 
+  /// Observations that contradict the pattern (negative or conflicting
+  /// claim signals, explicit rejections).
+  final int contradictionCount;
+
+  /// Human reviews the pattern has had, and how many approved it.
+  final int reviewCount;
+  final int approvalCount;
+
   const Pattern({
     required this.patternId,
     required this.workspaceId,
@@ -81,6 +89,9 @@ class Pattern {
     required this.createdAt,
     required this.updatedAt,
     this.metadata = const {},
+    this.contradictionCount = 0,
+    this.reviewCount = 0,
+    this.approvalCount = 0,
   });
 
   factory Pattern.fromJson(Map<String, dynamic> json) {
@@ -109,8 +120,7 @@ class Pattern {
       lastObservedAt: json['lastObservedAt'] != null
           ? DateTime.parse(json['lastObservedAt'] as String)
           : DateTime.now(),
-      status:
-          PatternStatus.fromString(json['status'] as String? ?? 'proposed'),
+      status: PatternStatus.fromString(json['status'] as String? ?? 'proposed'),
       derivedFrom: json['derivedFrom'] as String?,
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
@@ -119,6 +129,9 @@ class Pattern {
           ? DateTime.parse(json['updatedAt'] as String)
           : DateTime.now(),
       metadata: json['metadata'] as Map<String, dynamic>? ?? {},
+      contradictionCount: (json['contradictionCount'] as num?)?.toInt() ?? 0,
+      reviewCount: (json['reviewCount'] as num?)?.toInt() ?? 0,
+      approvalCount: (json['approvalCount'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -141,6 +154,9 @@ class Pattern {
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
       if (metadata.isNotEmpty) 'metadata': metadata,
+      if (contradictionCount != 0) 'contradictionCount': contradictionCount,
+      if (reviewCount != 0) 'reviewCount': reviewCount,
+      if (approvalCount != 0) 'approvalCount': approvalCount,
     };
   }
 
@@ -162,6 +178,9 @@ class Pattern {
     DateTime? createdAt,
     DateTime? updatedAt,
     Map<String, dynamic>? metadata,
+    int? contradictionCount,
+    int? reviewCount,
+    int? approvalCount,
   }) {
     return Pattern(
       patternId: patternId ?? this.patternId,
@@ -181,6 +200,9 @@ class Pattern {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       metadata: metadata ?? this.metadata,
+      contradictionCount: contradictionCount ?? this.contradictionCount,
+      reviewCount: reviewCount ?? this.reviewCount,
+      approvalCount: approvalCount ?? this.approvalCount,
     );
   }
 

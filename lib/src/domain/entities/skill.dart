@@ -63,7 +63,12 @@ class Skill {
     this.status = SkillStatus.draft,
     required this.createdAt,
     required this.updatedAt,
+    this.metadata = const {},
   });
+
+  /// Additional metadata; the state history of the skill is kept under
+  /// `stateHistory`.
+  final Map<String, dynamic> metadata;
 
   factory Skill.fromJson(Map<String, dynamic> json) {
     return Skill(
@@ -96,11 +101,13 @@ class Skill {
       updatedAt: json['updatedAt'] != null
           ? DateTime.parse(json['updatedAt'] as String)
           : DateTime.now(),
+      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
+      if (metadata.isNotEmpty) 'metadata': metadata,
       'skillId': skillId,
       'workspaceId': workspaceId,
       'name': name,
@@ -133,8 +140,10 @@ class Skill {
     SkillStatus? status,
     DateTime? createdAt,
     DateTime? updatedAt,
+    Map<String, dynamic>? metadata,
   }) {
     return Skill(
+      metadata: metadata ?? this.metadata,
       skillId: skillId ?? this.skillId,
       workspaceId: workspaceId ?? this.workspaceId,
       name: name ?? this.name,
@@ -152,8 +161,11 @@ class Skill {
     );
   }
 
-  /// Check if skill is available for execution.
-  bool get isAvailable => status == SkillStatus.active;
+  /// Whether the skill may be executed: `active` enables execution and
+  /// `published` keeps it enabled; `suspended` disables it (the state machine
+  /// reference: `enableForExecution`, `disableExecution`).
+  bool get isAvailable =>
+      status == SkillStatus.active || status == SkillStatus.published;
 
   @override
   String toString() => 'Skill($skillId, name: $name)';
@@ -333,8 +345,7 @@ class QualityGate {
       gateId: json['gateId'] as String? ?? '',
       name: json['name'] as String? ?? '',
       condition: json['condition'] as String? ?? '',
-      onFailure:
-          GateAction.fromString(json['onFailure'] as String? ?? 'block'),
+      onFailure: GateAction.fromString(json['onFailure'] as String? ?? 'block'),
       description: json['description'] as String?,
     );
   }

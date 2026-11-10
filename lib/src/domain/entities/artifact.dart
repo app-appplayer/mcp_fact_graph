@@ -42,7 +42,10 @@ class GenerationContext {
   final List<String> inputViewIds;
 
   /// Source event IDs (if direct).
-  final List<String> inputEventIds;
+  final List<String> inputFactIds;
+
+  @Deprecated('Renamed to inputFactIds (a fact was once called an event)')
+  List<String> get inputEventIds => inputFactIds;
 
   /// Generation parameters.
   final Map<String, dynamic> params;
@@ -54,7 +57,7 @@ class GenerationContext {
     required this.asOf,
     required this.policyVersion,
     this.inputViewIds = const [],
-    this.inputEventIds = const [],
+    this.inputFactIds = const [],
     this.params = const {},
     required this.queryHash,
   });
@@ -70,10 +73,11 @@ class GenerationContext {
               ?.map((e) => e.toString())
               .toList() ??
           [],
-      inputEventIds: (json['inputEventIds'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [],
+      inputFactIds:
+          ((json['inputFactIds'] ?? json['inputEventIds']) as List<dynamic>?)
+                  ?.map((e) => e.toString())
+                  .toList() ??
+              [],
       params: json['params'] as Map<String, dynamic>? ?? {},
       queryHash: json['queryHash'] as String? ?? '',
     );
@@ -85,7 +89,7 @@ class GenerationContext {
       'asOf': asOf.toIso8601String(),
       'policyVersion': policyVersion,
       if (inputViewIds.isNotEmpty) 'inputViewIds': inputViewIds,
-      if (inputEventIds.isNotEmpty) 'inputEventIds': inputEventIds,
+      if (inputFactIds.isNotEmpty) 'inputFactIds': inputFactIds,
       if (params.isNotEmpty) 'params': params,
       'queryHash': queryHash,
     };
@@ -96,7 +100,7 @@ class GenerationContext {
     DateTime? asOf,
     String? policyVersion,
     List<String>? inputViewIds,
-    List<String>? inputEventIds,
+    List<String>? inputFactIds,
     Map<String, dynamic>? params,
     String? queryHash,
   }) {
@@ -104,7 +108,7 @@ class GenerationContext {
       asOf: asOf ?? this.asOf,
       policyVersion: policyVersion ?? this.policyVersion,
       inputViewIds: inputViewIds ?? this.inputViewIds,
-      inputEventIds: inputEventIds ?? this.inputEventIds,
+      inputFactIds: inputFactIds ?? this.inputFactIds,
       params: params ?? this.params,
       queryHash: queryHash ?? this.queryHash,
     );
@@ -133,6 +137,9 @@ class Artifact {
 
   /// Generation metadata.
   final Map<String, dynamic> meta;
+
+  /// The specification's name for [meta].
+  Map<String, dynamic> get metadata => meta;
 
   /// Reproducibility context.
   final GenerationContext context;

@@ -96,10 +96,12 @@ class _MockClassificationStoragePort implements ClassificationStoragePort {
   Future<Classification?> getClassification(String id) async => null;
   @override
   Future<List<Classification>> queryClassifications(
-      ClassificationQuery q) async => [];
+          ClassificationQuery q) async =>
+      [];
   @override
   Future<List<Classification>> getClassificationsForTarget(
-      String t, String id) async => [];
+          String t, String id) async =>
+      [];
   @override
   Future<void> deleteClassification(String id) async {}
 }
@@ -179,7 +181,8 @@ class _MockExtractionRuleStoragePort implements ExtractionRuleStoragePort {
   Future<ExtractionRule?> getExtractionRule(String id) async => null;
   @override
   Future<List<ExtractionRule>> queryExtractionRules(
-      ExtractionRuleQuery q) async => [];
+          ExtractionRuleQuery q) async =>
+      [];
   @override
   Future<List<ExtractionRule>> getActiveRulesForSourceType(String t) async =>
       [];
@@ -195,10 +198,11 @@ class _MockExtractionValidatorStoragePort
   Future<ExtractionValidator?> getExtractionValidator(String id) async => null;
   @override
   Future<List<ExtractionValidator>> queryExtractionValidators(
-      ExtractionValidatorQuery q) async => [];
+          ExtractionValidatorQuery q) async =>
+      [];
   @override
-  Future<List<ExtractionValidator>> getValidatorsForFactType(
-      String t) async => [];
+  Future<List<ExtractionValidator>> getValidatorsForFactType(String t) async =>
+      [];
   @override
   Future<void> deleteExtractionValidator(String id) async {}
 }
@@ -210,10 +214,12 @@ class _MockClassifierMemoryStoragePort implements ClassifierMemoryStoragePort {
   Future<ClassifierMemory?> getClassifierMemory(String id) async => null;
   @override
   Future<List<ClassifierMemory>> queryClassifierMemories(
-      ClassifierMemoryQuery q) async => [];
+          ClassifierMemoryQuery q) async =>
+      [];
   @override
   Future<List<ClassifierMemory>> findSimilarMemories(
-      String t, Map<String, dynamic> f) async => [];
+          String t, Map<String, dynamic> f) async =>
+      [];
   @override
   Future<void> deleteClassifierMemory(String id) async {}
 }
@@ -225,7 +231,8 @@ class _MockContextStoragePort implements ContextStoragePort {
   Future<InternalContextBundle?> getContextBundle(String id) async => null;
   @override
   Future<List<InternalContextBundle>> queryContextBundles(
-      ContextBundleQuery q) async => [];
+          ContextBundleQuery q) async =>
+      [];
   @override
   Future<void> saveSummaryNode(SummaryNode n) async {}
   @override
@@ -268,8 +275,8 @@ class _MockSkillOpsStoragePort implements SkillOpsStoragePort {
   @override
   Future<EvaluationRun?> getEvaluationRun(String id) async => null;
   @override
-  Future<List<EvaluationRun>> queryEvaluationRuns(
-      EvaluationRunQuery q) async => [];
+  Future<List<EvaluationRun>> queryEvaluationRuns(EvaluationRunQuery q) async =>
+      [];
   @override
   Future<List<EvaluationRun>> getEvaluationRunsForSkill(String id) async => [];
 }

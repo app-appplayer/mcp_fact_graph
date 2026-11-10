@@ -300,7 +300,8 @@ void main() {
     test('fromString parses correctly', () {
       expect(EntityStatus.fromString('active'), equals(EntityStatus.active));
       expect(EntityStatus.fromString('merged'), equals(EntityStatus.merged));
-      expect(EntityStatus.fromString('archived'), equals(EntityStatus.archived));
+      expect(
+          EntityStatus.fromString('archived'), equals(EntityStatus.archived));
       expect(EntityStatus.fromString('deleted'), equals(EntityStatus.deleted));
     });
 
@@ -357,13 +358,11 @@ void main() {
       final after = DateTime.now();
 
       expect(
-        entity.createdAt
-            .isAfter(before.subtract(const Duration(seconds: 1))),
+        entity.createdAt.isAfter(before.subtract(const Duration(seconds: 1))),
         isTrue,
       );
       expect(
-        entity.updatedAt
-            .isBefore(after.add(const Duration(seconds: 1))),
+        entity.updatedAt.isBefore(after.add(const Duration(seconds: 1))),
         isTrue,
       );
     });

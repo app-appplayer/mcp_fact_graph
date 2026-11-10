@@ -325,13 +325,17 @@ void main() {
 
   group('FragmentStatus', () {
     test('fromString parses correctly', () {
-      expect(FragmentStatus.fromString('proposed'), equals(FragmentStatus.proposed));
-      expect(FragmentStatus.fromString('confirmed'), equals(FragmentStatus.confirmed));
-      expect(FragmentStatus.fromString('rejected'), equals(FragmentStatus.rejected));
+      expect(FragmentStatus.fromString('proposed'),
+          equals(FragmentStatus.proposed));
+      expect(FragmentStatus.fromString('confirmed'),
+          equals(FragmentStatus.confirmed));
+      expect(FragmentStatus.fromString('rejected'),
+          equals(FragmentStatus.rejected));
     });
 
     test('fromString returns proposed for invalid', () {
-      expect(FragmentStatus.fromString('invalid'), equals(FragmentStatus.proposed));
+      expect(FragmentStatus.fromString('invalid'),
+          equals(FragmentStatus.proposed));
     });
 
     test('all status values accessible by name', () {
@@ -510,13 +514,11 @@ void main() {
       final after = DateTime.now();
 
       expect(
-        fragment.createdAt
-            .isAfter(before.subtract(const Duration(seconds: 1))),
+        fragment.createdAt.isAfter(before.subtract(const Duration(seconds: 1))),
         isTrue,
       );
       expect(
-        fragment.createdAt
-            .isBefore(after.add(const Duration(seconds: 1))),
+        fragment.createdAt.isBefore(after.add(const Duration(seconds: 1))),
         isTrue,
       );
     });

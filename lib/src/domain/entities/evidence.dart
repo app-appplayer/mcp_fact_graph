@@ -99,8 +99,8 @@ class Evidence {
       content: json['content'] as String? ?? '',
       contentHash: json['contentHash'] as String? ?? '',
       mimeType: json['mimeType'] as String?,
-      source: SourceInfo.fromJson(
-          json['source'] as Map<String, dynamic>? ?? {}),
+      source:
+          SourceInfo.fromJson(json['source'] as Map<String, dynamic>? ?? {}),
       sourceRef: json['sourceRef'] as String?,
       contentRef: json['contentRef'] as String?,
       timestamp: json['timestamp'] != null
@@ -234,7 +234,28 @@ enum EvidenceStatus {
   failed,
 
   /// Archived.
-  archived;
+  archived,
+
+  // The lifecycle of the evidence itself (state machine reference): captured,
+  // then verified or quarantined; deprecated or superseded, never edited.
+
+  /// Captured, not yet validated.
+  captured,
+
+  /// Content hash and schema validated.
+  verified,
+
+  /// Flagged for review.
+  quarantine,
+
+  /// Invalid or spam.
+  rejected,
+
+  /// Outdated but preserved.
+  deprecated,
+
+  /// Replaced by newer evidence.
+  superseded;
 
   static EvidenceStatus fromString(String value) {
     return EvidenceStatus.values.firstWhere(

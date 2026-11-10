@@ -66,7 +66,7 @@ class SummariesPortAdapter implements bundle.SummariesPort {
           policyVersion: '1.0.0',
           status: SummaryStatus.active,
           scope: SummaryScope(scopeType: summaryType, entityId: entityId),
-          createdAt: existing?.createdAt ?? now,
+          createdAt: now,
           updatedAt: now,
         );
     await _storagePort.saveSummaryNode(node);

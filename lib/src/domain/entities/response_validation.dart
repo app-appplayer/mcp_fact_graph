@@ -101,7 +101,8 @@ class ValidationIssue {
   factory ValidationIssue.fromJson(Map<String, dynamic> json) {
     return ValidationIssue(
       issueId: json['issueId'] as String? ?? '',
-      issueType: ValidationIssueType.fromString(json['issueType'] as String? ?? ''),
+      issueType:
+          ValidationIssueType.fromString(json['issueType'] as String? ?? ''),
       severity: IssueSeverity.fromString(json['severity'] as String? ?? ''),
       description: json['description'] as String? ?? '',
       relatedClaimIds: (json['relatedClaimIds'] as List<dynamic>?)

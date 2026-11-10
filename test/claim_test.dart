@@ -175,7 +175,8 @@ void main() {
       expect(claim.responseId, equals('resp-1'));
       expect(claim.verificationStatus, equals(ClaimStatus.supported));
       expect(claim.verificationResult, isNotNull);
-      expect(claim.verificationResult!.verdict, equals(VerificationVerdict.supported));
+      expect(claim.verificationResult!.verdict,
+          equals(VerificationVerdict.supported));
       expect(claim.supportingEvidenceIds, equals(['ev-1', 'ev-2']));
       expect(claim.contradictingEvidenceIds, equals(['ev-3']));
       expect(claim.confidence, equals(0.99));
@@ -237,7 +238,8 @@ void main() {
       expect(json['verificationResult'], isA<Map>());
       expect(json['supportingEvidenceIds'], equals(['ev-1']));
       expect(json['contradictingEvidenceIds'], equals(['ev-2']));
-      expect(json['verifiedAt'], equals(DateTime(2024, 3, 15).toIso8601String()));
+      expect(
+          json['verifiedAt'], equals(DateTime(2024, 3, 15).toIso8601String()));
       expect(json['metadata'], equals({'k': 'v'}));
     });
 
@@ -346,15 +348,21 @@ void main() {
       expect(ClaimType.fromString('relation'), equals(ClaimType.relation));
       expect(ClaimType.fromString('temporal'), equals(ClaimType.temporal));
       expect(ClaimType.fromString('causal'), equals(ClaimType.causal));
-      expect(ClaimType.fromString('comparative'), equals(ClaimType.comparative));
-      expect(ClaimType.fromString('quantitative'), equals(ClaimType.quantitative));
+      expect(
+          ClaimType.fromString('comparative'), equals(ClaimType.comparative));
+      expect(
+          ClaimType.fromString('quantitative'), equals(ClaimType.quantitative));
       expect(ClaimType.fromString('conclusion'), equals(ClaimType.conclusion));
-      expect(ClaimType.fromString('recommendation'), equals(ClaimType.recommendation));
-      expect(ClaimType.fromString('speculation'), equals(ClaimType.speculation));
-      expect(ClaimType.fromString('observation'), equals(ClaimType.observation));
+      expect(ClaimType.fromString('recommendation'),
+          equals(ClaimType.recommendation));
+      expect(
+          ClaimType.fromString('speculation'), equals(ClaimType.speculation));
+      expect(
+          ClaimType.fromString('observation'), equals(ClaimType.observation));
       expect(ClaimType.fromString('prediction'), equals(ClaimType.prediction));
       expect(ClaimType.fromString('opinion'), equals(ClaimType.opinion));
-      expect(ClaimType.fromString('hypothetical'), equals(ClaimType.hypothetical));
+      expect(
+          ClaimType.fromString('hypothetical'), equals(ClaimType.hypothetical));
     });
 
     test('fromString returns fact for unknown', () {
@@ -365,13 +373,20 @@ void main() {
   group('ClaimStatus', () {
     test('fromString parses all values correctly', () {
       expect(ClaimStatus.fromString('pending'), equals(ClaimStatus.pending));
-      expect(ClaimStatus.fromString('verifying'), equals(ClaimStatus.verifying));
-      expect(ClaimStatus.fromString('supported'), equals(ClaimStatus.supported));
-      expect(ClaimStatus.fromString('unsupported'), equals(ClaimStatus.unsupported));
-      expect(ClaimStatus.fromString('conflicting'), equals(ClaimStatus.conflicting));
-      expect(ClaimStatus.fromString('partiallySupported'), equals(ClaimStatus.partiallySupported));
-      expect(ClaimStatus.fromString('unverifiable'), equals(ClaimStatus.unverifiable));
-      expect(ClaimStatus.fromString('speculation'), equals(ClaimStatus.speculation));
+      expect(
+          ClaimStatus.fromString('verifying'), equals(ClaimStatus.verifying));
+      expect(
+          ClaimStatus.fromString('supported'), equals(ClaimStatus.supported));
+      expect(ClaimStatus.fromString('unsupported'),
+          equals(ClaimStatus.unsupported));
+      expect(ClaimStatus.fromString('conflicting'),
+          equals(ClaimStatus.conflicting));
+      expect(ClaimStatus.fromString('partiallySupported'),
+          equals(ClaimStatus.partiallySupported));
+      expect(ClaimStatus.fromString('unverifiable'),
+          equals(ClaimStatus.unverifiable));
+      expect(ClaimStatus.fromString('speculation'),
+          equals(ClaimStatus.speculation));
     });
 
     test('fromString returns pending for unknown', () {
@@ -507,16 +522,23 @@ void main() {
 
   group('VerificationVerdict', () {
     test('fromString parses all values correctly', () {
-      expect(VerificationVerdict.fromString('supported'), equals(VerificationVerdict.supported));
-      expect(VerificationVerdict.fromString('partiallySupported'), equals(VerificationVerdict.partiallySupported));
-      expect(VerificationVerdict.fromString('refuted'), equals(VerificationVerdict.refuted));
-      expect(VerificationVerdict.fromString('conflicting'), equals(VerificationVerdict.conflicting));
-      expect(VerificationVerdict.fromString('insufficientEvidence'), equals(VerificationVerdict.insufficientEvidence));
-      expect(VerificationVerdict.fromString('unknown'), equals(VerificationVerdict.unknown));
+      expect(VerificationVerdict.fromString('supported'),
+          equals(VerificationVerdict.supported));
+      expect(VerificationVerdict.fromString('partiallySupported'),
+          equals(VerificationVerdict.partiallySupported));
+      expect(VerificationVerdict.fromString('refuted'),
+          equals(VerificationVerdict.refuted));
+      expect(VerificationVerdict.fromString('conflicting'),
+          equals(VerificationVerdict.conflicting));
+      expect(VerificationVerdict.fromString('insufficientEvidence'),
+          equals(VerificationVerdict.insufficientEvidence));
+      expect(VerificationVerdict.fromString('unknown'),
+          equals(VerificationVerdict.unknown));
     });
 
     test('fromString returns unknown for invalid', () {
-      expect(VerificationVerdict.fromString('invalid'), equals(VerificationVerdict.unknown));
+      expect(VerificationVerdict.fromString('invalid'),
+          equals(VerificationVerdict.unknown));
     });
   });
 
@@ -605,13 +627,17 @@ void main() {
 
   group('EvidenceRelation', () {
     test('fromString parses all values correctly', () {
-      expect(EvidenceRelation.fromString('supports'), equals(EvidenceRelation.supports));
-      expect(EvidenceRelation.fromString('contradicts'), equals(EvidenceRelation.contradicts));
-      expect(EvidenceRelation.fromString('neutral'), equals(EvidenceRelation.neutral));
+      expect(EvidenceRelation.fromString('supports'),
+          equals(EvidenceRelation.supports));
+      expect(EvidenceRelation.fromString('contradicts'),
+          equals(EvidenceRelation.contradicts));
+      expect(EvidenceRelation.fromString('neutral'),
+          equals(EvidenceRelation.neutral));
     });
 
     test('fromString returns neutral for invalid', () {
-      expect(EvidenceRelation.fromString('invalid'), equals(EvidenceRelation.neutral));
+      expect(EvidenceRelation.fromString('invalid'),
+          equals(EvidenceRelation.neutral));
     });
   });
 
@@ -661,11 +687,14 @@ void main() {
       final claim = VerifiableClaim.fromJson(json);
 
       expect(claim.verificationResult, isNotNull);
-      expect(claim.verificationResult!.verdict, equals(VerificationVerdict.refuted));
+      expect(claim.verificationResult!.verdict,
+          equals(VerificationVerdict.refuted));
       expect(claim.verificationResult!.confidence, equals(0.7));
       expect(claim.verificationResult!.evidence, hasLength(1));
-      expect(claim.verificationResult!.evidence.first.excerpt, equals('Contradicting text'));
-      expect(claim.verificationResult!.alternatives, equals(['Alt interpretation']));
+      expect(claim.verificationResult!.evidence.first.excerpt,
+          equals('Contradicting text'));
+      expect(claim.verificationResult!.alternatives,
+          equals(['Alt interpretation']));
       expect(claim.verificationResult!.durationMs, equals(500));
       expect(claim.contradictingEvidenceIds, equals(['ev-1', 'ev-2']));
       expect(claim.verifiedAt, equals(DateTime(2024, 6, 15, 12)));
@@ -709,8 +738,10 @@ void main() {
       expect(copy.responseId, equals(original.responseId));
       expect(copy.verificationStatus, equals(original.verificationStatus));
       expect(copy.verificationResult, isNotNull);
-      expect(copy.supportingEvidenceIds, equals(original.supportingEvidenceIds));
-      expect(copy.contradictingEvidenceIds, equals(original.contradictingEvidenceIds));
+      expect(
+          copy.supportingEvidenceIds, equals(original.supportingEvidenceIds));
+      expect(copy.contradictingEvidenceIds,
+          equals(original.contradictingEvidenceIds));
       expect(copy.confidence, equals(original.confidence));
       expect(copy.createdAt, equals(original.createdAt));
       expect(copy.verifiedAt, equals(original.verifiedAt));
@@ -855,17 +886,23 @@ void main() {
       expect(ClaimStatus.values, contains(ClaimStatus.partiallySupported));
       expect(ClaimStatus.values, contains(ClaimStatus.unverifiable));
       expect(ClaimStatus.values, contains(ClaimStatus.speculation));
-      expect(ClaimStatus.values.length, equals(8));
+      // The eight verdicts plus the seven lifecycle states the verdicts do not
+      // already name.
+      expect(ClaimStatus.values.length, equals(15));
     });
   });
 
   group('VerificationVerdict additional', () {
     test('all enum values exist', () {
-      expect(VerificationVerdict.values, contains(VerificationVerdict.supported));
-      expect(VerificationVerdict.values, contains(VerificationVerdict.partiallySupported));
+      expect(
+          VerificationVerdict.values, contains(VerificationVerdict.supported));
+      expect(VerificationVerdict.values,
+          contains(VerificationVerdict.partiallySupported));
       expect(VerificationVerdict.values, contains(VerificationVerdict.refuted));
-      expect(VerificationVerdict.values, contains(VerificationVerdict.conflicting));
-      expect(VerificationVerdict.values, contains(VerificationVerdict.insufficientEvidence));
+      expect(VerificationVerdict.values,
+          contains(VerificationVerdict.conflicting));
+      expect(VerificationVerdict.values,
+          contains(VerificationVerdict.insufficientEvidence));
       expect(VerificationVerdict.values, contains(VerificationVerdict.unknown));
       expect(VerificationVerdict.values.length, equals(6));
     });

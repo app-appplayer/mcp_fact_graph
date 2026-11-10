@@ -178,7 +178,8 @@ void main() {
     });
 
     test('copyWith with no arguments returns equivalent budget', () {
-      const original = BundleBudget(maxNodes: 10, maxTokens: 500, maxSentences: 5);
+      const original =
+          BundleBudget(maxNodes: 10, maxTokens: 500, maxSentences: 5);
       final copy = original.copyWith();
 
       expect(copy.maxNodes, equals(original.maxNodes));
@@ -929,7 +930,8 @@ void main() {
         tokenEstimate: 2000,
         asOf: now,
         policyVersion: '2.0.0',
-        budget: const BundleBudget(maxNodes: 50, maxTokens: 8192, maxSentences: 25),
+        budget:
+            const BundleBudget(maxNodes: 50, maxTokens: 8192, maxSentences: 25),
         createdAt: now,
         metadata: {'rt': true},
       );

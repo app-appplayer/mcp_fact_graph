@@ -16,13 +16,15 @@ void main() {
     test('fromString valid values', () {
       expect(ArtifactType.fromString('report'), equals(ArtifactType.report));
       expect(ArtifactType.fromString('export'), equals(ArtifactType.export));
-      expect(ArtifactType.fromString('snapshot'), equals(ArtifactType.snapshot));
+      expect(
+          ArtifactType.fromString('snapshot'), equals(ArtifactType.snapshot));
     });
 
     test('fromString is case-insensitive', () {
       expect(ArtifactType.fromString('REPORT'), equals(ArtifactType.report));
       expect(ArtifactType.fromString('Export'), equals(ArtifactType.export));
-      expect(ArtifactType.fromString('SNAPSHOT'), equals(ArtifactType.snapshot));
+      expect(
+          ArtifactType.fromString('SNAPSHOT'), equals(ArtifactType.snapshot));
     });
 
     test('fromString invalid returns default (report)', () {
@@ -48,7 +50,7 @@ void main() {
       expect(ctx.policyVersion, equals('v1.0'));
       expect(ctx.queryHash, equals('abc123'));
       expect(ctx.inputViewIds, isEmpty);
-      expect(ctx.inputEventIds, isEmpty);
+      expect(ctx.inputFactIds, isEmpty);
       expect(ctx.params, isEmpty);
     });
 
@@ -58,7 +60,7 @@ void main() {
         asOf: asOf,
         policyVersion: 'v2.0',
         inputViewIds: ['view-1', 'view-2'],
-        inputEventIds: ['event-1'],
+        inputFactIds: ['event-1'],
         params: {'limit': 100},
         queryHash: 'hash456',
       );
@@ -66,7 +68,7 @@ void main() {
       expect(ctx.asOf, equals(asOf));
       expect(ctx.policyVersion, equals('v2.0'));
       expect(ctx.inputViewIds, equals(['view-1', 'view-2']));
-      expect(ctx.inputEventIds, equals(['event-1']));
+      expect(ctx.inputFactIds, equals(['event-1']));
       expect(ctx.params, equals({'limit': 100}));
       expect(ctx.queryHash, equals('hash456'));
     });
@@ -76,7 +78,7 @@ void main() {
         'asOf': '2024-06-15T10:00:00.000',
         'policyVersion': 'v1.0',
         'inputViewIds': ['view-1'],
-        'inputEventIds': ['event-1', 'event-2'],
+        'inputFactIds': ['event-1', 'event-2'],
         'params': {'key': 'value'},
         'queryHash': 'xyz789',
       };
@@ -86,7 +88,7 @@ void main() {
       expect(ctx.asOf, equals(DateTime(2024, 6, 15, 10)));
       expect(ctx.policyVersion, equals('v1.0'));
       expect(ctx.inputViewIds, equals(['view-1']));
-      expect(ctx.inputEventIds, equals(['event-1', 'event-2']));
+      expect(ctx.inputFactIds, equals(['event-1', 'event-2']));
       expect(ctx.params, equals({'key': 'value'}));
       expect(ctx.queryHash, equals('xyz789'));
     });
@@ -98,7 +100,7 @@ void main() {
       expect(ctx.asOf, isA<DateTime>());
       expect(ctx.policyVersion, equals(''));
       expect(ctx.inputViewIds, isEmpty);
-      expect(ctx.inputEventIds, isEmpty);
+      expect(ctx.inputFactIds, isEmpty);
       expect(ctx.params, isEmpty);
       expect(ctx.queryHash, equals(''));
     });
@@ -114,7 +116,7 @@ void main() {
         asOf: asOf,
         policyVersion: 'v1.0',
         inputViewIds: ['view-1'],
-        inputEventIds: ['event-1'],
+        inputFactIds: ['event-1'],
         params: {'limit': 50},
         queryHash: 'hash123',
       );
@@ -124,7 +126,7 @@ void main() {
       expect(json['asOf'], equals(asOf.toIso8601String()));
       expect(json['policyVersion'], equals('v1.0'));
       expect(json['inputViewIds'], equals(['view-1']));
-      expect(json['inputEventIds'], equals(['event-1']));
+      expect(json['inputFactIds'], equals(['event-1']));
       expect(json['params'], equals({'limit': 50}));
       expect(json['queryHash'], equals('hash123'));
     });
@@ -140,7 +142,7 @@ void main() {
       final json = ctx.toJson();
 
       expect(json.containsKey('inputViewIds'), isFalse);
-      expect(json.containsKey('inputEventIds'), isFalse);
+      expect(json.containsKey('inputFactIds'), isFalse);
       expect(json.containsKey('params'), isFalse);
       expect(json.containsKey('asOf'), isTrue);
       expect(json.containsKey('policyVersion'), isTrue);
@@ -153,7 +155,7 @@ void main() {
         asOf: asOf,
         policyVersion: 'v1.0',
         inputViewIds: ['view-1'],
-        inputEventIds: ['event-1'],
+        inputFactIds: ['event-1'],
         params: {'key': 'val'},
         queryHash: 'hash1',
       );
@@ -170,7 +172,7 @@ void main() {
       expect(copy.queryHash, equals('hash2'));
       // Unchanged fields remain
       expect(copy.inputViewIds, equals(['view-1']));
-      expect(copy.inputEventIds, equals(['event-1']));
+      expect(copy.inputFactIds, equals(['event-1']));
       expect(copy.params, equals({'key': 'val'}));
     });
 
@@ -188,7 +190,7 @@ void main() {
       expect(copy.policyVersion, equals(original.policyVersion));
       expect(copy.queryHash, equals(original.queryHash));
       expect(copy.inputViewIds, equals(original.inputViewIds));
-      expect(copy.inputEventIds, equals(original.inputEventIds));
+      expect(copy.inputFactIds, equals(original.inputFactIds));
       expect(copy.params, equals(original.params));
     });
 
@@ -205,7 +207,7 @@ void main() {
         asOf: newAsOf,
         policyVersion: 'v3.0',
         inputViewIds: ['v-new'],
-        inputEventIds: ['e-new'],
+        inputFactIds: ['e-new'],
         params: {'new': true},
         queryHash: 'newhash',
       );
@@ -213,7 +215,7 @@ void main() {
       expect(copy.asOf, equals(newAsOf));
       expect(copy.policyVersion, equals('v3.0'));
       expect(copy.inputViewIds, equals(['v-new']));
-      expect(copy.inputEventIds, equals(['e-new']));
+      expect(copy.inputFactIds, equals(['e-new']));
       expect(copy.params, equals({'new': true}));
       expect(copy.queryHash, equals('newhash'));
     });

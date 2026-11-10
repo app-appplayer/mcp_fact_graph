@@ -183,13 +183,18 @@ void main() {
       expect(pattern.supportingFactIds, equals(['f-1', 'f-2']));
       expect(pattern.evidenceRefs, equals(['ev-1']));
       expect(pattern.confidence, equals(0.85));
-      expect(pattern.validFrom, equals(DateTime.parse('2024-01-01T00:00:00.000')));
-      expect(pattern.validTo, equals(DateTime.parse('2024-12-31T23:59:59.000')));
-      expect(pattern.lastObservedAt, equals(DateTime.parse('2024-06-15T10:00:00.000')));
+      expect(
+          pattern.validFrom, equals(DateTime.parse('2024-01-01T00:00:00.000')));
+      expect(
+          pattern.validTo, equals(DateTime.parse('2024-12-31T23:59:59.000')));
+      expect(pattern.lastObservedAt,
+          equals(DateTime.parse('2024-06-15T10:00:00.000')));
       expect(pattern.status, equals(PatternStatus.codified));
       expect(pattern.derivedFrom, equals('llm-1'));
-      expect(pattern.createdAt, equals(DateTime.parse('2024-06-15T10:00:00.000')));
-      expect(pattern.updatedAt, equals(DateTime.parse('2024-07-15T10:00:00.000')));
+      expect(
+          pattern.createdAt, equals(DateTime.parse('2024-06-15T10:00:00.000')));
+      expect(
+          pattern.updatedAt, equals(DateTime.parse('2024-07-15T10:00:00.000')));
       expect(pattern.metadata, equals({'priority': 'high'}));
     });
 
@@ -551,13 +556,11 @@ void main() {
         isTrue,
       );
       expect(
-        pattern.createdAt
-            .isAfter(before.subtract(const Duration(seconds: 1))),
+        pattern.createdAt.isAfter(before.subtract(const Duration(seconds: 1))),
         isTrue,
       );
       expect(
-        pattern.updatedAt
-            .isBefore(after.add(const Duration(seconds: 1))),
+        pattern.updatedAt.isBefore(after.add(const Duration(seconds: 1))),
         isTrue,
       );
     });

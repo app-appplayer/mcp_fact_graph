@@ -58,8 +58,8 @@ class Fragment {
       evidenceId: json['evidenceId'] as String? ?? '',
       fields: json['fields'] as Map<String, dynamic>? ?? {},
       confidence: (json['confidence'] as num?)?.toDouble() ?? 0.0,
-      extractor:
-          ExtractorType.fromString(json['extractor'] as String? ?? json['method'] as String? ?? 'rule'),
+      extractor: ExtractorType.fromString(
+          json['extractor'] as String? ?? json['method'] as String? ?? 'rule'),
       status:
           FragmentStatus.fromString(json['status'] as String? ?? 'proposed'),
       createdAt: json['createdAt'] != null
@@ -114,8 +114,7 @@ class Fragment {
   bool get isConfirmed => status == FragmentStatus.confirmed;
 
   @override
-  String toString() =>
-      'Fragment($fragmentId, confidence: $confidence)';
+  String toString() => 'Fragment($fragmentId, confidence: $confidence)';
 
   @override
   bool operator ==(Object other) =>
@@ -163,7 +162,13 @@ enum FragmentStatus {
   confirmed,
 
   /// Rejected.
-  rejected;
+  rejected,
+
+  /// Just extracted, before its confidence is judged (lifecycle initial state).
+  extracted,
+
+  /// Taken into a fact through its candidate.
+  incorporated;
 
   static FragmentStatus fromString(String value) {
     return FragmentStatus.values.firstWhere(

@@ -46,6 +46,8 @@ class ClaimsPortAdapter implements bundle.ClaimsPort {
   Future<List<bundle.Claim>> queryClaims(bundle.ClaimQuery query) async {
     final statuses = query.statuses;
     final types = query.types;
+    // A filter applied after the store cannot be combined with its limit.
+    final storeLimit = query.entityId == null ? query.limit : null;
 
     final collected = <local.VerifiableClaim>[];
 
@@ -53,7 +55,7 @@ class ClaimsPortAdapter implements bundle.ClaimsPort {
         (types == null || types.isEmpty)) {
       final internalQuery = storage.ClaimQuery(
         workspaceId: query.workspaceId,
-        limit: query.limit,
+        limit: storeLimit,
       );
       collected.addAll(await _contextStoragePort.queryClaims(internalQuery));
     } else {
@@ -68,24 +70,24 @@ class ClaimsPortAdapter implements bundle.ClaimsPort {
         for (final typeVal in effectiveTypes) {
           final internalQuery = storage.ClaimQuery(
             workspaceId: query.workspaceId,
-            claimType:
-                typeVal == null ? null : _toLocalTypeFromName(typeVal),
+            claimType: typeVal == null ? null : _toLocalTypeFromName(typeVal),
             verificationStatus:
                 statusVal == null ? null : _toLocalStatus(statusVal),
-            limit: query.limit,
+            limit: storeLimit,
           );
-          collected.addAll(await _contextStoragePort.queryClaims(internalQuery));
-          if (query.limit != null && collected.length >= query.limit!) break;
+          collected
+              .addAll(await _contextStoragePort.queryClaims(internalQuery));
+          if (storeLimit != null && collected.length >= storeLimit) break;
         }
-        if (query.limit != null && collected.length >= query.limit!) break;
+        if (storeLimit != null && collected.length >= storeLimit) break;
       }
     }
 
     var result = collected;
     if (query.entityId != null) {
       result = result
-          .where((c) =>
-              c.subject == query.entityId || c.object == query.entityId)
+          .where(
+              (c) => c.subject == query.entityId || c.object == query.entityId)
           .toList();
     }
     if (query.limit != null && result.length > query.limit!) {
@@ -174,9 +176,8 @@ class ClaimsPortAdapter implements bundle.ClaimsPort {
     }.toList();
     return local.VerifiableClaim(
       claimId: claim.id,
-      workspaceId: claim.workspaceId.isEmpty
-          ? _defaultWorkspaceId
-          : claim.workspaceId,
+      workspaceId:
+          claim.workspaceId.isEmpty ? _defaultWorkspaceId : claim.workspaceId,
       statement: claim.text,
       claimType: _toLocalType(claim.type),
       subject: claim.subject,
@@ -212,10 +213,7 @@ class ClaimsPortAdapter implements bundle.ClaimsPort {
   }
 
   local.ClaimType _toLocalType(bundle.ClaimType t) {
-    return local.ClaimType.values.firstWhere(
-      (e) => e.name == t.name,
-      orElse: () => local.ClaimType.fact,
-    );
+    return local.ClaimType.values.byName(t.name);
   }
 
   local.ClaimType _toLocalTypeFromName(String name) {
@@ -226,17 +224,11 @@ class ClaimsPortAdapter implements bundle.ClaimsPort {
   }
 
   bundle.ClaimType _toBundleType(local.ClaimType t) {
-    return bundle.ClaimType.values.firstWhere(
-      (e) => e.name == t.name,
-      orElse: () => bundle.ClaimType.fact,
-    );
+    return bundle.ClaimType.values.byName(t.name);
   }
 
   local.ClaimStatus _toLocalStatus(bundle.ClaimStatus s) {
-    return local.ClaimStatus.values.firstWhere(
-      (e) => e.name == s.name,
-      orElse: () => local.ClaimStatus.pending,
-    );
+    return local.ClaimStatus.values.byName(s.name);
   }
 
   bundle.ClaimStatus _toBundleStatus(local.ClaimStatus s) {

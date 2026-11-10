@@ -117,9 +117,7 @@ class VersionedGraphStorage implements GraphStorage {
   /// Get all versions of a graph.
   Future<List<int>> getVersions(String id) async {
     final versions = _versions[id] ?? [];
-    return versions
-        .map((v) => int.tryParse(v.split('@v').last) ?? 0)
-        .toList();
+    return versions.map((v) => int.tryParse(v.split('@v').last) ?? 0).toList();
   }
 
   @override

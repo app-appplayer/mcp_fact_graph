@@ -64,12 +64,11 @@ class ExtractionValidator {
       validatorId: json['validatorId'] as String? ?? '',
       workspaceId: json['workspaceId'] as String? ?? 'default',
       factType: json['factType'] as String? ?? '',
-      rules: (json['rules'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          [],
-      severity: ValidatorSeverity.fromString(
-          json['severity'] as String? ?? 'error'),
+      rules:
+          (json['rules'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+              [],
+      severity:
+          ValidatorSeverity.fromString(json['severity'] as String? ?? 'error'),
       enabled: json['enabled'] as bool? ?? true,
       message: json['message'] as String?,
       dependencies: (json['dependencies'] as List<dynamic>?)
@@ -130,8 +129,7 @@ class ExtractionValidator {
   bool get isActive => enabled;
 
   /// Check if this validator has dependencies.
-  bool get hasDependencies =>
-      dependencies != null && dependencies!.isNotEmpty;
+  bool get hasDependencies => dependencies != null && dependencies!.isNotEmpty;
 
   /// Enable this validator.
   ExtractionValidator enable() => copyWith(

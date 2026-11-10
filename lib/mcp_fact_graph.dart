@@ -35,6 +35,15 @@ export 'src/domain/entities/context_bundle.dart';
 export 'src/domain/entities/summary_node.dart';
 export 'src/domain/entities/claim.dart';
 export 'src/domain/entities/response_validation.dart';
+// Scales: qualitative words as value ranges, the host's knowledge the gate
+// and the views read through (DDD 24).
+export 'src/domain/entities/scale.dart';
+export 'src/ports/scale_port.dart';
+export 'src/services/scale_reader.dart';
+export 'src/services/scale_expression.dart';
+// Calculations an answer states, checked as arithmetic, and the rewrite
+// requests a host loops on (DDD 21 §2 items 6–7).
+export 'src/services/claim_calculation.dart';
 
 // =============================================================================
 // Domain Entities - LLM Call Reduction
@@ -71,9 +80,73 @@ export 'src/services/pattern_miner.dart';
 export 'src/services/summary_scheduler.dart';
 export 'src/services/consistency_checker.dart';
 export 'src/services/candidate_deduplicator.dart';
+export 'src/services/text_terms.dart';
+export 'src/services/common_terms.dart';
+export 'src/services/view_computers.dart';
+export 'src/services/candidate_matcher.dart';
+export 'src/services/pattern_confidence.dart';
+export 'src/services/policy_service.dart';
+export 'src/services/classification_service.dart';
+export 'src/services/automation_service.dart';
+export 'src/services/integrity_service.dart';
+export 'src/services/claim_priority.dart';
+export 'src/services/claim_validation_queue.dart';
+export 'src/services/summary_refresh_service.dart';
+export 'src/services/report_service.dart';
+export 'src/services/skill_promotion_service.dart';
+export 'src/ports/edge_storage_port.dart';
+export 'src/services/edge_trigger_service.dart';
+export 'src/services/alias_entity_resolver.dart';
+export 'src/services/claim_pattern_mining.dart';
+export 'src/services/bridge_feedback.dart';
+export 'src/ports/profile_storage_port.dart';
+export 'src/services/profile_service.dart';
+export 'src/ports/llm_reduction_ports.dart';
+export 'src/services/llm_reduction_service.dart';
+export 'src/services/fact_cluster_service.dart';
+export 'src/services/context_builder.dart';
+export 'src/ports/clock_id_ports.dart';
+export 'src/ports/claim_signal_port.dart';
+export 'src/ports/skill_run_port.dart';
+export 'src/storage/batch.dart';
+export 'src/storage/repository_queries.dart';
+export 'src/tools/tool_workflow.dart';
+export 'src/storage/compliance.dart';
+export 'src/storage/migration.dart';
+export 'src/storage/cdc.dart';
+export 'src/services/skill_run_service.dart';
+export 'src/services/rubric_explainer.dart';
+export 'src/services/policy_extensions.dart';
+export 'src/services/claim_extractor.dart';
+export 'src/services/rule_fragment_extractor.dart';
+export 'src/services/pattern_mining_trigger.dart';
+export 'src/services/image_metadata.dart';
+export 'src/services/state_timeout_sweeper.dart';
+export 'src/ports/evidence_audit_port.dart';
+export 'src/ports/response_validation_port.dart';
+export 'src/services/evidence_governance.dart';
+export 'src/integrity/integrity_gate.dart';
+export 'src/integrity/entity_validators.dart';
+export 'src/integrity/validating_storages.dart';
+export 'src/integrity/reference_checker.dart';
+export 'src/services/response_validation_service.dart';
+export 'src/tools/fact_graph_tools.dart';
+export 'src/state/state_machine.dart';
+export 'src/state/lifecycles.dart';
+export 'src/state/transitions.dart';
+export 'src/storage/fact_graph_storages.dart';
+// The ingestion input that `EvidenceService.ingestEvidence` takes. The file's
+// local `EvidencePort` shares its name with `mcp_bundle`'s port and stays
+// internal.
+export 'src/services/ingestion_source.dart'
+    show IngestionInput, ExtractionConfig, SourceCapabilities;
+export 'src/services/exact_name_entity_resolver.dart';
 
 // Exceptions
 export 'src/exceptions/fact_conflict_exception.dart';
+export 'src/exceptions/immutability_violation_error.dart';
+export 'src/exceptions/storage_exceptions.dart';
+export 'src/storage/conformance.dart';
 
 // =============================================================================
 // Storage ports — re-exported for persistence injection
@@ -90,11 +163,23 @@ export 'src/exceptions/fact_conflict_exception.dart';
 //
 // The five `*Query` value types whose names also exist in `mcp_bundle`
 // (ClaimQuery / EntityQuery / FactQuery / PatternQuery / RunQuery) are hidden
-// here so consumers that depend on both packages (e.g. `mcp_knowledge`) don't
-// hit ambiguous-export errors. They remain reachable by path-importing
-// `src/ports/storage_port.dart` when a persistence adapter needs them.
+// under their own names so a package that re-exports both this barrel and
+// `mcp_bundle` (`mcp_knowledge`) compiles without ambiguous exports. They are
+// public under the `Engine*Query` aliases below: the arguments of
+// `FactGraphService.queryFacts` and of the `*StoragePort` read methods a host
+// store implements (for example `EngineFactQuery(includeRetracted: true)`).
 export 'src/ports/storage_port.dart'
     hide ClaimQuery, EntityQuery, FactQuery, PatternQuery, RunQuery;
+export 'src/ports/engine_queries.dart';
+
+// Entity resolution contract, so a host can supply or wrap a resolver
+// (`ExactNameEntityResolver` is the shipped one).
+export 'src/ports/llm_port.dart'
+    show
+        EntityResolutionPort,
+        EntityResolutionInput,
+        EntityResolutionResult,
+        EntityMatch;
 
 // =============================================================================
 // Phase 2 — Standard capability adapters + FactGraphRuntime

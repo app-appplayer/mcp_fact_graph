@@ -485,8 +485,7 @@ void main() {
       expect(rubric.status, equals(RubricStatus.active));
       expect(rubric.metadata, isEmpty);
       expect(
-        rubric.createdAt
-            .isAfter(before.subtract(const Duration(seconds: 1))),
+        rubric.createdAt.isAfter(before.subtract(const Duration(seconds: 1))),
         isTrue,
       );
       expect(
@@ -824,13 +823,11 @@ void main() {
       final after = DateTime.now();
 
       expect(
-        rubric.createdAt
-            .isAfter(before.subtract(const Duration(seconds: 1))),
+        rubric.createdAt.isAfter(before.subtract(const Duration(seconds: 1))),
         isTrue,
       );
       expect(
-        rubric.updatedAt
-            .isBefore(after.add(const Duration(seconds: 1))),
+        rubric.updatedAt.isBefore(after.add(const Duration(seconds: 1))),
         isTrue,
       );
     });
@@ -866,13 +863,16 @@ void main() {
       expect(base.copyWith(description: 'x').description, equals('x'));
       expect(base.copyWith(version: 'x').version, equals('x'));
       expect(
-        base.copyWith(dimensions: const [
-          RubricDimension(
-            dimensionId: 'd',
-            name: 'n',
-            description: 'desc',
-          ),
-        ]).dimensions.length,
+        base
+            .copyWith(dimensions: const [
+              RubricDimension(
+                dimensionId: 'd',
+                name: 'n',
+                description: 'desc',
+              ),
+            ])
+            .dimensions
+            .length,
         equals(1),
       );
       expect(

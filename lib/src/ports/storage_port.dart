@@ -49,6 +49,39 @@ abstract class EvidenceStoragePort {
   Future<List<Fragment>> getFragments(String evidenceId);
 }
 
+/// Optional capability of an [EvidenceStoragePort]: a fragment by its id,
+/// without reading the evidence of the workspace to find the one that lists
+/// it. A store without it is scanned by [findFragmentById].
+abstract interface class FragmentLookup {
+  Future<Fragment?> getFragment(String fragmentId);
+}
+
+/// The fragment [fragmentId] of [workspaceId]. Uses the store's
+/// [FragmentLookup] when it has one, else reads the evidence of the workspace
+/// that lists the fragment.
+Future<Fragment?> findFragmentById(
+  EvidenceStoragePort storage,
+  String fragmentId, {
+  String? workspaceId,
+}) async {
+  if (storage is FragmentLookup) {
+    final found = await (storage as FragmentLookup).getFragment(fragmentId);
+    return found == null ||
+            workspaceId == null ||
+            found.workspaceId == workspaceId
+        ? found
+        : null;
+  }
+  for (final e
+      in await storage.queryEvidence(EvidenceQuery(workspaceId: workspaceId))) {
+    if (!e.fragmentIds.contains(fragmentId)) continue;
+    for (final f in await storage.getFragments(e.evidenceId)) {
+      if (f.fragmentId == fragmentId) return f;
+    }
+  }
+  return null;
+}
+
 /// Query for evidence.
 class EvidenceQuery {
   /// Filter by workspace.
@@ -93,7 +126,8 @@ abstract class CandidateStoragePort {
   Future<List<Candidate>> queryCandidates(CandidateQuery query);
 
   /// Update candidate status.
-  Future<void> updateCandidateStatus(String candidateId, CandidateStatus status);
+  Future<void> updateCandidateStatus(
+      String candidateId, CandidateStatus status);
 
   /// Delete candidate.
   Future<void> deleteCandidate(String candidateId);
@@ -109,6 +143,9 @@ class CandidateQuery {
 
   /// Filter by status.
   final CandidateStatus? status;
+
+  /// Filter by any of several statuses (with [status], both must hold).
+  final Set<CandidateStatus>? statuses;
 
   /// Filter by minimum confidence.
   final double? minConfidence;
@@ -126,6 +163,7 @@ class CandidateQuery {
     this.workspaceId,
     this.candidateType,
     this.status,
+    this.statuses,
     this.minConfidence,
     this.needsReview,
     this.limit,
@@ -144,14 +182,106 @@ abstract class EntityStoragePort {
   /// Query entities.
   Future<List<Entity>> queryEntities(EntityQuery query);
 
-  /// Find entities by name.
+  /// Find entities by name (partial match on the canonical name and aliases).
   Future<List<Entity>> findByName(String query);
 
-  /// Get related entities.
+  /// Get entities at the other end of this entity's relations.
   Future<List<Entity>> getRelated(String entityId);
 
   /// Delete entity.
   Future<void> deleteEntity(String entityId);
+}
+
+/// Optional capability of an [EntityStoragePort]: exact-name lookup through a
+/// name index, so the cost does not grow with the number of entities.
+///
+/// A store that implements it is used by [findEntitiesByExactName]; any other
+/// store is scanned through [EntityStoragePort.findByName].
+abstract interface class EntityNameIndex {
+  Future<List<Entity>> findByExactName(
+    String name, {
+    String? workspaceId,
+    String? type,
+  });
+}
+
+/// Optional capability of a [FactStoragePort]: how many of some terms each fact
+/// has, answered from the term index without reading or analysing the facts.
+/// A fact with all `n` terms of a query of `n` terms has the word overlap 1.
+abstract interface class FactTermIndex {
+  /// Fact id -> the number of [terms] in its search text, for the facts that
+  /// have at least one (within [workspaceId] when given). Null when the store
+  /// cannot answer, in which case the caller analyses the facts itself.
+  Future<Map<String, int>?> countSharedTerms(Set<String> terms,
+      {String? workspaceId});
+}
+
+/// Optional capability of a [FactStoragePort]: in how many facts each of some
+/// terms occurs, and how many facts there are, answered from the term index.
+/// A term that occurs in most facts of a workspace (`the`, a date year) says
+/// little about what a query is about; the context builder drops such terms
+/// from the query when the store can count them.
+abstract interface class FactTermFrequency {
+  /// Term -> the number of facts (within [workspaceId] when given) whose
+  /// search text has it, for the [terms] that occur at least once, with the
+  /// number of facts counted. Null when the store cannot answer.
+  Future<({Map<String, int> counts, int total})?> termDocumentCounts(
+      Set<String> terms,
+      {String? workspaceId});
+}
+
+/// Optional capability of an [EntityStoragePort]: the entities whose name or
+/// alias occurs inside a text, answered from the name index (the text is
+/// looked up window by window), so the cost does not grow with the number of
+/// entities. Merged and deleted entities are not returned.
+abstract interface class EntityMentionIndex {
+  Future<List<Entity>> findMentionedIn(String text, {String? workspaceId});
+}
+
+/// The active entities of [workspaceId] whose normalised name or alias occurs
+/// in [text]. Uses the store's [EntityMentionIndex] when it has one, else scans
+/// the workspace.
+Future<List<Entity>> findEntitiesMentionedIn(
+  EntityStoragePort storage,
+  String text, {
+  String? workspaceId,
+}) async {
+  if (storage is EntityMentionIndex) {
+    return (storage as EntityMentionIndex)
+        .findMentionedIn(text, workspaceId: workspaceId);
+  }
+  final q = normalizeEntityName(text);
+  return [
+    for (final e
+        in await storage.queryEntities(EntityQuery(workspaceId: workspaceId)))
+      if (e.status != EntityStatus.merged &&
+          e.status != EntityStatus.deleted &&
+          [e.canonicalName, ...e.aliases]
+              .any((n) => nameOccursIn(q, normalizeEntityName(n))))
+        e,
+  ];
+}
+
+/// Entities whose canonical name or alias equals [name] after
+/// [normalizeEntityName], optionally within [workspaceId] and of [type].
+Future<List<Entity>> findEntitiesByExactName(
+  EntityStoragePort storage,
+  String name, {
+  String? workspaceId,
+  String? type,
+}) async {
+  if (storage is EntityNameIndex) {
+    return (storage as EntityNameIndex)
+        .findByExactName(name, workspaceId: workspaceId, type: type);
+  }
+  final wanted = normalizeEntityName(name);
+  final found = await storage.findByName(name);
+  return found.where((e) {
+    if (workspaceId != null && e.workspaceId != workspaceId) return false;
+    if (type != null && e.type != type) return false;
+    return normalizeEntityName(e.canonicalName) == wanted ||
+        e.aliases.any((a) => normalizeEntityName(a) == wanted);
+  }).toList();
 }
 
 /// Query for entities.
@@ -232,6 +362,24 @@ class FactQuery {
   /// Filter by entity IDs.
   final List<String>? entityIds;
 
+  /// Facts that cite any of these evidence ids ([Fact.evidenceRefs]). A store
+  /// with an evidence index answers from it; a store without one may ignore
+  /// the filter and return every fact the other filters allow, which a caller
+  /// that checks the references tolerates.
+  final List<String>? evidenceIds;
+
+  /// Facts whose search text ([factSearchText]) shares at least one of these
+  /// terms ([TextTerms.of]). A store with a term index answers from it; a
+  /// store without one may ignore the filter and return every fact the other
+  /// filters allow, which a caller that scores the facts tolerates.
+  final Set<String>? anyTerms;
+
+  /// Newest recorded first instead of oldest first, before [offset] and
+  /// [limit] apply: [Fact.createdAt] descending, facts recorded at the same
+  /// time by id ascending. With [limit] it is the cheap way to read the latest
+  /// facts of a workspace.
+  final bool newestFirst;
+
   /// Limit results.
   final int? limit;
 
@@ -259,6 +407,9 @@ class FactQuery {
     this.fromDate,
     this.toDate,
     this.entityIds,
+    this.evidenceIds,
+    this.anyTerms,
+    this.newestFirst = false,
     this.limit,
     this.offset,
     this.asOf,
@@ -320,7 +471,8 @@ abstract class ContextStoragePort {
   Future<InternalContextBundle?> getContextBundle(String bundleId);
 
   /// Query context bundles.
-  Future<List<InternalContextBundle>> queryContextBundles(ContextBundleQuery query);
+  Future<List<InternalContextBundle>> queryContextBundles(
+      ContextBundleQuery query);
 
   /// Store summary node.
   Future<void> saveSummaryNode(SummaryNode node);
@@ -745,12 +897,29 @@ class PolicyQuery {
   /// Limit results.
   final int? limit;
 
+  /// Every version of this policy.
+  final String? policyId;
+
+  /// Policies that apply to this entity type (those with no entity type apply
+  /// to every type).
+  final String? entityType;
+
+  /// Policies in this status.
+  final PolicyStatus? status;
+
+  /// With [activeOnly], judge "in force" at this instant instead of now.
+  final DateTime? asOf;
+
   const PolicyQuery({
     this.workspaceId,
     this.policyType,
     this.scope,
     this.activeOnly,
     this.limit,
+    this.policyId,
+    this.entityType,
+    this.status,
+    this.asOf,
   });
 }
 

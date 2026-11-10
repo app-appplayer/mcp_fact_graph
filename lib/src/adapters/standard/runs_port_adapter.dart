@@ -37,6 +37,8 @@ class RunsPortAdapter implements bundle.RunsPort {
   @override
   Future<List<bundle.RunRecord>> queryRuns(bundle.RunQuery query) async {
     final statuses = query.statuses;
+    // A filter applied after the store cannot be combined with its limit.
+    final storeLimit = query.producerKind == null ? query.limit : null;
     final collected = <local.Run>[];
     if (statuses == null || statuses.isEmpty) {
       collected.addAll(
@@ -46,7 +48,7 @@ class RunsPortAdapter implements bundle.RunsPort {
             jobId: query.producerId,
             fromDate: query.startedAfter,
             toDate: query.startedBefore,
-            limit: query.limit,
+            limit: storeLimit,
           ),
         ),
       );
@@ -60,11 +62,11 @@ class RunsPortAdapter implements bundle.RunsPort {
               status: _toLocalStatus(status),
               fromDate: query.startedAfter,
               toDate: query.startedBefore,
-              limit: query.limit,
+              limit: storeLimit,
             ),
           ),
         );
-        if (query.limit != null && collected.length >= query.limit!) break;
+        if (storeLimit != null && collected.length >= storeLimit) break;
       }
     }
 
@@ -104,7 +106,8 @@ class RunsPortAdapter implements bundle.RunsPort {
   local.Run _recordToInternal(bundle.RunRecord record) {
     final meta = <String, dynamic>{
       'producerKind': record.producerKind,
-      if (record.producerVersion != null) 'producerVersion': record.producerVersion,
+      if (record.producerVersion != null)
+        'producerVersion': record.producerVersion,
       if (record.claimIds.isNotEmpty) 'claimIds': record.claimIds,
       if (record.status == bundle.RunStatus.blocked)
         'bundleStatusMarker': _statusBlocked,
@@ -128,16 +131,16 @@ class RunsPortAdapter implements bundle.RunsPort {
       input: local.RunInput(
         asOf: record.startedAt,
         policyVersion: record.producerVersion ?? '1.0.0',
-        inputEventIds: List<String>.from(record.evidenceRefs),
+        inputFactIds: List<String>.from(record.evidenceRefs),
         params: Map<String, dynamic>.from(record.inputs),
       ),
       output: record.outputs == null
           ? null
-          : local.RunOutput(metrics: Map<String, dynamic>.from(record.outputs!)),
+          : local.RunOutput(
+              metrics: Map<String, dynamic>.from(record.outputs!)),
       logs: logs,
-      workspaceId: record.workspaceId.isEmpty
-          ? _defaultWorkspaceId
-          : record.workspaceId,
+      workspaceId:
+          record.workspaceId.isEmpty ? _defaultWorkspaceId : record.workspaceId,
     );
   }
 
@@ -145,8 +148,8 @@ class RunsPortAdapter implements bundle.RunsPort {
     final meta = _readBundleMeta(run);
     final kind = (meta?['producerKind'] as String?) ?? 'skill';
     final version = meta?['producerVersion'] as String?;
-    final claimIds = (meta?['claimIds'] as List?)?.cast<String>() ??
-        const <String>[];
+    final claimIds =
+        (meta?['claimIds'] as List?)?.cast<String>() ?? const <String>[];
     final statusHint = meta?['bundleStatusMarker'] as String?;
     bundle.RunStatus status;
     if (statusHint == _statusBlocked) {
@@ -166,10 +169,11 @@ class RunsPortAdapter implements bundle.RunsPort {
       finishedAt: run.finishedAt,
       status: status,
       inputs: Map<String, dynamic>.from(run.input.params),
-      outputs:
-          run.output == null ? null : Map<String, dynamic>.from(run.output!.metrics),
+      outputs: run.output == null
+          ? null
+          : Map<String, dynamic>.from(run.output!.metrics),
       claimIds: claimIds,
-      evidenceRefs: List<String>.from(run.input.inputEventIds),
+      evidenceRefs: List<String>.from(run.input.inputFactIds),
     );
   }
 

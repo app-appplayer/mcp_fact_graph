@@ -35,11 +35,11 @@ void main() {
     });
 
     test('fromString invalid returns default (classification)', () {
-      expect(PolicyType.fromString('unknown'),
-          equals(PolicyType.classification));
+      expect(
+          PolicyType.fromString('unknown'), equals(PolicyType.classification));
       expect(PolicyType.fromString(''), equals(PolicyType.classification));
-      expect(PolicyType.fromString('invalid'),
-          equals(PolicyType.classification));
+      expect(
+          PolicyType.fromString('invalid'), equals(PolicyType.classification));
     });
   });
 

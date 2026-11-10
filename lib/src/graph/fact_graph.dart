@@ -161,19 +161,18 @@ class FactGraph {
   /// Get all ancestors of a node (via incoming edges).
   List<FactNode> getPredecessors(String nodeId) {
     final edges = getIncomingEdges(nodeId);
-    return edges
-        .map((e) => _nodes[e.sourceId])
-        .nonNulls
-        .toList();
+    return edges.map((e) => _nodes[e.sourceId]).nonNulls.toList();
   }
 
   /// Find edges between two nodes.
   List<FactEdge> getEdgesBetween(String sourceId, String targetId) {
-    return _edges.values.where((e) =>
-        (e.sourceId == sourceId && e.targetId == targetId) ||
-        (e.bidirectional &&
-            e.sourceId == targetId &&
-            e.targetId == sourceId)).toList();
+    return _edges.values
+        .where((e) =>
+            (e.sourceId == sourceId && e.targetId == targetId) ||
+            (e.bidirectional &&
+                e.sourceId == targetId &&
+                e.targetId == sourceId))
+        .toList();
   }
 
   /// Find nodes by type.
@@ -230,7 +229,9 @@ class FactGraph {
     if (fromId == toId) return [fromId];
 
     final visited = <String>{};
-    final queue = <List<String>>[[fromId]];
+    final queue = <List<String>>[
+      [fromId]
+    ];
 
     while (queue.isNotEmpty) {
       final path = queue.removeAt(0);
@@ -278,8 +279,7 @@ class FactGraph {
 
     // Add edges between included nodes
     for (final edge in _edges.values) {
-      if (visited.contains(edge.sourceId) &&
-          visited.contains(edge.targetId)) {
+      if (visited.contains(edge.sourceId) && visited.contains(edge.targetId)) {
         sub.addEdge(edge);
       }
     }

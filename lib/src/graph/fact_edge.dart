@@ -48,6 +48,10 @@ class FactEdge {
   final Map<String, dynamic> metadata;
 
   /// Get a property value.
+  /// When the edge was made and last changed (kept in [metadata]).
+  DateTime? get createdAt => DateTime.tryParse('${metadata['createdAt']}');
+  DateTime? get updatedAt => DateTime.tryParse('${metadata['updatedAt']}');
+
   dynamic getProperty(String name) => properties[name];
 
   /// Check if edge has a property.
@@ -121,8 +125,7 @@ class FactEdge {
   }
 
   @override
-  String toString() =>
-      'FactEdge($id: $sourceId -[${type.name}]-> $targetId)';
+  String toString() => 'FactEdge($id: $sourceId -[${type.name}]-> $targetId)';
 
   @override
   bool operator ==(Object other) =>

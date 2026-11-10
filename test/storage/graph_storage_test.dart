@@ -209,8 +209,10 @@ void main() {
 
     test('save preserves nodes and edges in versioned copy', () async {
       final graph = FactGraph(id: 'g1', name: 'Test Graph');
-      graph.addNode(FactNode(id: 'n1', type: NodeType.fact, content: const {'label': 'Node 1'}));
-      graph.addNode(FactNode(id: 'n2', type: NodeType.fact, content: const {'label': 'Node 2'}));
+      graph.addNode(FactNode(
+          id: 'n1', type: NodeType.fact, content: const {'label': 'Node 1'}));
+      graph.addNode(FactNode(
+          id: 'n2', type: NodeType.fact, content: const {'label': 'Node 2'}));
       graph.addEdge(FactEdge(
         id: 'e1',
         type: EdgeType.relatesTo,

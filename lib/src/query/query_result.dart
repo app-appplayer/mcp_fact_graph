@@ -93,8 +93,7 @@ class AggregateResult {
   final Map<String, dynamic> values;
 
   @override
-  String toString() =>
-      'AggregateResult(count: $count, sum: $sum, avg: $avg)';
+  String toString() => 'AggregateResult(count: $count, sum: $sum, avg: $avg)';
 }
 
 /// Path result for graph traversal.

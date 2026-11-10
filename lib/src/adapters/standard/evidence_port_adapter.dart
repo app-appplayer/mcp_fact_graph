@@ -22,13 +22,31 @@ library;
 
 import 'package:mcp_bundle/mcp_bundle.dart' as bundle;
 
+import '../../domain/entities/scale.dart';
+import '../../services/scale_reader.dart';
+
 /// Implements `bundle.EvidencePort` with heuristic fallbacks.
-class EvidencePortAdapter implements bundle.EvidencePort {
+class EvidencePortAdapter implements bundle.ScaleAwareEvidencePort {
   /// Optional LLM for classification fallback. Only invoked when the
   /// rule-based pass produces `intent:unknown`.
   final bundle.LlmPort? llm;
 
   EvidencePortAdapter({this.llm});
+
+  /// [extractFragments] with each fragment's values read through [scales]
+  /// by the engine's reader (no model).
+  @override
+  Future<List<bundle.EvidenceFragment>> extractFragmentsOnScales(
+    String content,
+    String mimeType,
+    List<Map<String, dynamic>> scales,
+  ) async {
+    final parsed = [for (final s in scales) Scale.fromJson(s)];
+    return [
+      for (final f in await extractFragments(content, mimeType))
+        ScaleReader.withValues(f, parsed),
+    ];
+  }
 
   @override
   Future<List<bundle.EvidenceFragment>> extractFragments(

@@ -95,7 +95,11 @@ void main() {
         'content': 'base64data',
         'contentHash': 'hash-full',
         'mimeType': 'image/png',
-        'source': {'name': 'Camera', 'uri': 'file://photo.png', 'reliability': 0.95},
+        'source': {
+          'name': 'Camera',
+          'uri': 'file://photo.png',
+          'reliability': 0.95
+        },
         'sourceRef': 'https://example.com/photo.png',
         'contentRef': 'blob://storage/photo.png',
         'timestamp': '2024-03-15T14:30:00.000',
@@ -171,7 +175,8 @@ void main() {
       expect(json['mimeType'], equals('image/jpeg'));
       expect(json['sourceRef'], equals('https://example.com'));
       expect(json['contentRef'], equals('blob://key'));
-      expect(json['timestamp'], equals(DateTime(2024, 3, 15).toIso8601String()));
+      expect(
+          json['timestamp'], equals(DateTime(2024, 3, 15).toIso8601String()));
       expect(json['author'], equals('Admin'));
       expect(json['fragmentIds'], equals(['frag-1']));
       expect(json['metadata'], equals({'key': 'val'}));
@@ -329,29 +334,41 @@ void main() {
 
   group('EvidenceSourceType', () {
     test('fromString parses correctly', () {
-      expect(EvidenceSourceType.fromString('text'), equals(EvidenceSourceType.text));
-      expect(EvidenceSourceType.fromString('image'), equals(EvidenceSourceType.image));
-      expect(EvidenceSourceType.fromString('file'), equals(EvidenceSourceType.file));
-      expect(EvidenceSourceType.fromString('message'), equals(EvidenceSourceType.message));
-      expect(EvidenceSourceType.fromString('api'), equals(EvidenceSourceType.api));
+      expect(EvidenceSourceType.fromString('text'),
+          equals(EvidenceSourceType.text));
+      expect(EvidenceSourceType.fromString('image'),
+          equals(EvidenceSourceType.image));
+      expect(EvidenceSourceType.fromString('file'),
+          equals(EvidenceSourceType.file));
+      expect(EvidenceSourceType.fromString('message'),
+          equals(EvidenceSourceType.message));
+      expect(
+          EvidenceSourceType.fromString('api'), equals(EvidenceSourceType.api));
     });
 
     test('fromString returns text for invalid', () {
-      expect(EvidenceSourceType.fromString('invalid'), equals(EvidenceSourceType.text));
+      expect(EvidenceSourceType.fromString('invalid'),
+          equals(EvidenceSourceType.text));
     });
   });
 
   group('EvidenceStatus', () {
     test('fromString parses correctly', () {
-      expect(EvidenceStatus.fromString('pending'), equals(EvidenceStatus.pending));
-      expect(EvidenceStatus.fromString('processing'), equals(EvidenceStatus.processing));
-      expect(EvidenceStatus.fromString('extracted'), equals(EvidenceStatus.extracted));
-      expect(EvidenceStatus.fromString('failed'), equals(EvidenceStatus.failed));
-      expect(EvidenceStatus.fromString('archived'), equals(EvidenceStatus.archived));
+      expect(
+          EvidenceStatus.fromString('pending'), equals(EvidenceStatus.pending));
+      expect(EvidenceStatus.fromString('processing'),
+          equals(EvidenceStatus.processing));
+      expect(EvidenceStatus.fromString('extracted'),
+          equals(EvidenceStatus.extracted));
+      expect(
+          EvidenceStatus.fromString('failed'), equals(EvidenceStatus.failed));
+      expect(EvidenceStatus.fromString('archived'),
+          equals(EvidenceStatus.archived));
     });
 
     test('fromString returns pending for invalid', () {
-      expect(EvidenceStatus.fromString('invalid'), equals(EvidenceStatus.pending));
+      expect(
+          EvidenceStatus.fromString('invalid'), equals(EvidenceStatus.pending));
     });
   });
 

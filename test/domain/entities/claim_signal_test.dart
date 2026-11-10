@@ -28,8 +28,7 @@ void main() {
     test('fromString returns pending for invalid values', () {
       expect(ClaimSignalType.fromString('unknown'),
           equals(ClaimSignalType.pending));
-      expect(
-          ClaimSignalType.fromString(''), equals(ClaimSignalType.pending));
+      expect(ClaimSignalType.fromString(''), equals(ClaimSignalType.pending));
       expect(ClaimSignalType.fromString('POSITIVE'),
           equals(ClaimSignalType.pending));
     });
@@ -268,8 +267,10 @@ void main() {
         structuralPattern: 'X leads to Y',
       );
 
-      expect(features.toString(),
-          equals('ClaimFeatures(type: causal, domain: science, pattern: X leads to Y)'));
+      expect(
+          features.toString(),
+          equals(
+              'ClaimFeatures(type: causal, domain: science, pattern: X leads to Y)'));
     });
   });
 
@@ -328,7 +329,8 @@ void main() {
       expect(ctx.validationId, equals('val-3'));
       expect(ctx.queryType, equals('summary'));
       expect(ctx.llmModel, equals('claude-3'));
-      expect(ctx.validatedAt, equals(DateTime.parse('2024-06-15T10:00:00.000')));
+      expect(
+          ctx.validatedAt, equals(DateTime.parse('2024-06-15T10:00:00.000')));
       expect(ctx.policyVersion, equals('3.0.0'));
       expect(ctx.metadata, equals({'region': 'us-east'}));
     });
@@ -406,8 +408,10 @@ void main() {
         policyVersion: '1.0.0',
       );
 
-      expect(ctx.toString(),
-          equals('ValidationContext(validationId: val-str, queryType: factual)'));
+      expect(
+          ctx.toString(),
+          equals(
+              'ValidationContext(validationId: val-str, queryType: factual)'));
     });
   });
 
@@ -497,8 +501,8 @@ void main() {
       expect(signal.signalId, equals('sig-3'));
       expect(signal.claimId, equals('claim-3'));
       expect(signal.type, equals(ClaimSignalType.conflict));
-      expect(signal.timestamp,
-          equals(DateTime.parse('2024-06-15T10:00:00.000')));
+      expect(
+          signal.timestamp, equals(DateTime.parse('2024-06-15T10:00:00.000')));
       expect(signal.context.validationId, equals('val-2'));
       expect(signal.context.queryType, equals('analytical'));
       expect(signal.context.llmModel, equals('gpt-4'));
@@ -507,8 +511,8 @@ void main() {
       expect(signal.features.factTypes, equals(['medical']));
       expect(signal.features.outcome.isValid, isTrue);
       expect(signal.signalStrength, equals(0.75));
-      expect(signal.createdAt,
-          equals(DateTime.parse('2024-07-15T10:00:00.000')));
+      expect(
+          signal.createdAt, equals(DateTime.parse('2024-07-15T10:00:00.000')));
     });
 
     test('fromJson empty/missing fields uses defaults', () {
@@ -629,8 +633,10 @@ void main() {
         createdAt: now,
       );
 
-      expect(signal.toString(),
-          equals('ClaimSignal(sig-str, type: ClaimSignalType.conflict, strength: 0.7)'));
+      expect(
+          signal.toString(),
+          equals(
+              'ClaimSignal(sig-str, type: ClaimSignalType.conflict, strength: 0.7)'));
     });
 
     test('equality compares by signalId', () {

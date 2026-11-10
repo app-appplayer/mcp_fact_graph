@@ -400,7 +400,8 @@ void main() {
       expect(json['title'], equals('June Summary'));
       expect(json['period'], isA<Map>());
       expect(json['scope'], equals('project-alpha'));
-      expect(json['dimensions'], equals({'category': 'finance', 'region': 'us'}));
+      expect(
+          json['dimensions'], equals({'category': 'finance', 'region': 'us'}));
       expect(json['metrics'], equals({'total': 42, 'average': 7.0}));
       expect(json['sourceRefs'], equals(['evt-1', 'evt-2']));
       expect(json['policyVersion'], equals('v2.0'));

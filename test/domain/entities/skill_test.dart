@@ -639,8 +639,7 @@ void main() {
       expect(skill.applicability, isEmpty);
       expect(skill.status, equals(SkillStatus.draft));
       expect(
-        skill.createdAt
-            .isAfter(before.subtract(const Duration(seconds: 1))),
+        skill.createdAt.isAfter(before.subtract(const Duration(seconds: 1))),
         isTrue,
       );
       expect(
@@ -814,7 +813,10 @@ void main() {
 
       expect(active.isAvailable, isTrue);
       expect(draft.isAvailable, isFalse);
-      expect(published.isAvailable, isFalse);
+      // A published skill stays executable; only a suspended one is not.
+      expect(published.isAvailable, isTrue);
+      expect(published.copyWith(status: SkillStatus.suspended).isAvailable,
+          isFalse);
     });
 
     test('toString returns expected format', () {
@@ -1003,7 +1005,9 @@ void main() {
         equals('fh'),
       );
       expect(
-        base.copyWith(expectedDuration: const Duration(hours: 1)).expectedDuration,
+        base
+            .copyWith(expectedDuration: const Duration(hours: 1))
+            .expectedDuration,
         equals(const Duration(hours: 1)),
       );
     });
@@ -1201,7 +1205,8 @@ void main() {
       expect(copy.description, equals(original.description));
       expect(copy.version, equals(original.version));
       expect(copy.steps.length, equals(original.steps.length));
-      expect(copy.requiredEvidenceTypes, equals(original.requiredEvidenceTypes));
+      expect(
+          copy.requiredEvidenceTypes, equals(original.requiredEvidenceTypes));
       expect(copy.qualityGates.length, equals(original.qualityGates.length));
       expect(copy.owner, equals(original.owner));
       expect(copy.applicability, equals(original.applicability));
@@ -1227,9 +1232,12 @@ void main() {
       expect(base.copyWith(description: 'x').description, equals('x'));
       expect(base.copyWith(version: 'x').version, equals('x'));
       expect(
-        base.copyWith(steps: const [
-          SkillStep(stepId: 'a', order: 1, name: 'b', description: 'c'),
-        ]).steps.length,
+        base
+            .copyWith(steps: const [
+              SkillStep(stepId: 'a', order: 1, name: 'b', description: 'c'),
+            ])
+            .steps
+            .length,
         equals(1),
       );
       expect(
@@ -1237,9 +1245,12 @@ void main() {
         equals(['e']),
       );
       expect(
-        base.copyWith(qualityGates: const [
-          QualityGate(gateId: 'g', name: 'n', condition: 'c'),
-        ]).qualityGates.length,
+        base
+            .copyWith(qualityGates: const [
+              QualityGate(gateId: 'g', name: 'n', condition: 'c'),
+            ])
+            .qualityGates
+            .length,
         equals(1),
       );
       expect(base.copyWith(owner: 'o').owner, equals('o'));

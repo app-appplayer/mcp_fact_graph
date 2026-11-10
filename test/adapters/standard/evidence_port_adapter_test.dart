@@ -134,8 +134,7 @@ void main() {
       expect(label.contains('intent:command'), isTrue);
     });
 
-    test('classifyFragment flags type:subjective for opinion words',
-        () async {
+    test('classifyFragment flags type:subjective for opinion words', () async {
       final label = await adapter.classifyFragment('I love this coffee');
       expect(label.contains('type:subjective'), isTrue);
     });
@@ -159,8 +158,7 @@ void main() {
       expect(label.contains('domain:temporal'), isTrue);
     });
 
-    test('LLM fallback is invoked only when rule is intent:unknown',
-        () async {
+    test('LLM fallback is invoked only when rule is intent:unknown', () async {
       final stub = _StubLlm('intent:opinion');
       final withLlm = EvidencePortAdapter(llm: stub);
       // This short lowercase token has no intent cue and no domain

@@ -141,9 +141,8 @@ class FactsPortAdapter implements bundle.FactsPort {
     final candidateId = _resolveCandidateId(record);
     return Fact(
       factId: record.id,
-      workspaceId: record.workspaceId.isEmpty
-          ? _defaultWorkspaceId
-          : record.workspaceId,
+      workspaceId:
+          record.workspaceId.isEmpty ? _defaultWorkspaceId : record.workspaceId,
       factType: record.type,
       summary: '${record.type}: ${record.id}',
       payload: Map<String, dynamic>.from(record.content),

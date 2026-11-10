@@ -163,11 +163,13 @@ class FactCluster {
               .toList() ??
           [],
       mergedPayload: json['mergedPayload'] as Map<String, dynamic>? ?? {},
-      status: FactClusterStatus.fromString(json['status'] as String? ?? 'active'),
+      status:
+          FactClusterStatus.fromString(json['status'] as String? ?? 'active'),
       confidence: (json['confidence'] as num?)?.toDouble() ?? 1.0,
       mergedInto: json['mergedInto'] as String?,
       auditTrail: (json['auditTrail'] as List<dynamic>?)
-              ?.map((e) => FactClusterAuditEntry.fromJson(e as Map<String, dynamic>))
+              ?.map((e) =>
+                  FactClusterAuditEntry.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
       createdAt: json['createdAt'] != null

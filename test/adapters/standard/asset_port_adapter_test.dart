@@ -1,8 +1,8 @@
 /// Unit tests for [AssetPortAdapter] — MOD-INFRA-021.
 library;
 
-import 'package:mcp_bundle/src/types/knowledge_types.dart' show
-    AssetNotFoundException;
+import 'package:mcp_bundle/src/types/knowledge_types.dart'
+    show AssetNotFoundException;
 import 'package:mcp_fact_graph/mcp_fact_graph.dart';
 import 'package:mcp_fact_graph/src/ports/storage_port.dart' as storage;
 import 'package:test/test.dart';

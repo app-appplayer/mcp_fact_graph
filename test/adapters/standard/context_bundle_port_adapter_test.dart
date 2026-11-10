@@ -24,7 +24,8 @@ void main() {
       );
     });
 
-    test('buildContextBundle returns an empty bundle on fresh runtime', () async {
+    test('buildContextBundle returns an empty bundle on fresh runtime',
+        () async {
       final result = await adapter.buildContextBundle(
         const ctx.ContextBundleRequest(
           query: 'hello',

@@ -169,17 +169,34 @@ void main() {
         'fragmentIds': ['frag-1'],
         'evidenceIds': ['ev-1'],
         'fields': {
-          'amount': {'value': 100.0, 'confidence': 0.95, 'sourceFragmentId': 'frag-1', 'confirmed': true},
+          'amount': {
+            'value': 100.0,
+            'confidence': 0.95,
+            'sourceFragmentId': 'frag-1',
+            'confirmed': true
+          },
         },
         'links': [
           {'entityId': 'ent-1', 'role': 'vendor', 'status': 'confirmed'},
         ],
         'auditTrail': [
-          {'timestamp': '2024-01-01T00:00:00.000', 'action': 'create', 'sourceId': 'src-1', 'changes': {'a': 'b'}, 'reason': 'initial'},
+          {
+            'timestamp': '2024-01-01T00:00:00.000',
+            'action': 'create',
+            'sourceId': 'src-1',
+            'changes': {'a': 'b'},
+            'reason': 'initial'
+          },
         ],
         'confidence': 0.85,
         'unresolvedIssues': [
-          {'code': 'LOW', 'type': 'lowConfidence', 'field': 'merchant', 'description': 'Low conf', 'suggestion': 'Verify'},
+          {
+            'code': 'LOW',
+            'type': 'lowConfidence',
+            'field': 'merchant',
+            'description': 'Low conf',
+            'suggestion': 'Verify'
+          },
         ],
         'createdAt': '2024-01-01T00:00:00.000',
         'updatedAt': '2024-01-02T00:00:00.000',
@@ -257,7 +274,8 @@ void main() {
         ],
         confidence: 0.9,
         unresolvedIssues: [
-          UnresolvedIssue(code: 'X', type: IssueType.unknown, description: 'desc'),
+          UnresolvedIssue(
+              code: 'X', type: IssueType.unknown, description: 'desc'),
         ],
         confirmedAt: now,
         resultingIds: ['fact-1'],
@@ -427,29 +445,41 @@ void main() {
   group('CandidateStatus', () {
     test('fromString parses all values correctly', () {
       expect(CandidateStatus.fromString('open'), equals(CandidateStatus.open));
-      expect(CandidateStatus.fromString('qualifying'), equals(CandidateStatus.qualifying));
-      expect(CandidateStatus.fromString('ready'), equals(CandidateStatus.ready));
-      expect(CandidateStatus.fromString('confirmed'), equals(CandidateStatus.confirmed));
-      expect(CandidateStatus.fromString('rejected'), equals(CandidateStatus.rejected));
-      expect(CandidateStatus.fromString('promoted'), equals(CandidateStatus.promoted));
-      expect(CandidateStatus.fromString('orphaned'), equals(CandidateStatus.orphaned));
-      expect(CandidateStatus.fromString('merged'), equals(CandidateStatus.merged));
+      expect(CandidateStatus.fromString('qualifying'),
+          equals(CandidateStatus.qualifying));
+      expect(
+          CandidateStatus.fromString('ready'), equals(CandidateStatus.ready));
+      expect(CandidateStatus.fromString('confirmed'),
+          equals(CandidateStatus.confirmed));
+      expect(CandidateStatus.fromString('rejected'),
+          equals(CandidateStatus.rejected));
+      expect(CandidateStatus.fromString('promoted'),
+          equals(CandidateStatus.promoted));
+      expect(CandidateStatus.fromString('orphaned'),
+          equals(CandidateStatus.orphaned));
+      expect(
+          CandidateStatus.fromString('merged'), equals(CandidateStatus.merged));
     });
 
     test('fromString returns open for invalid', () {
-      expect(CandidateStatus.fromString('invalid'), equals(CandidateStatus.open));
+      expect(
+          CandidateStatus.fromString('invalid'), equals(CandidateStatus.open));
     });
   });
 
   group('ResolutionState', () {
     test('fromString parses all values correctly', () {
-      expect(ResolutionState.fromString('unresolved'), equals(ResolutionState.unresolved));
-      expect(ResolutionState.fromString('partial'), equals(ResolutionState.partial));
-      expect(ResolutionState.fromString('resolved'), equals(ResolutionState.resolved));
+      expect(ResolutionState.fromString('unresolved'),
+          equals(ResolutionState.unresolved));
+      expect(ResolutionState.fromString('partial'),
+          equals(ResolutionState.partial));
+      expect(ResolutionState.fromString('resolved'),
+          equals(ResolutionState.resolved));
     });
 
     test('fromString returns unresolved for invalid', () {
-      expect(ResolutionState.fromString('invalid'), equals(ResolutionState.unresolved));
+      expect(ResolutionState.fromString('invalid'),
+          equals(ResolutionState.unresolved));
     });
   });
 
@@ -610,12 +640,17 @@ void main() {
 
   group('IssueType', () {
     test('fromString parses all values correctly', () {
-      expect(IssueType.fromString('missingField'), equals(IssueType.missingField));
-      expect(IssueType.fromString('lowConfidence'), equals(IssueType.lowConfidence));
+      expect(
+          IssueType.fromString('missingField'), equals(IssueType.missingField));
+      expect(IssueType.fromString('lowConfidence'),
+          equals(IssueType.lowConfidence));
       expect(IssueType.fromString('conflict'), equals(IssueType.conflict));
-      expect(IssueType.fromString('entityUnresolved'), equals(IssueType.entityUnresolved));
-      expect(IssueType.fromString('relationUnclear'), equals(IssueType.relationUnclear));
-      expect(IssueType.fromString('policyViolation'), equals(IssueType.policyViolation));
+      expect(IssueType.fromString('entityUnresolved'),
+          equals(IssueType.entityUnresolved));
+      expect(IssueType.fromString('relationUnclear'),
+          equals(IssueType.relationUnclear));
+      expect(IssueType.fromString('policyViolation'),
+          equals(IssueType.policyViolation));
       expect(IssueType.fromString('unknown'), equals(IssueType.unknown));
     });
 
@@ -770,7 +805,8 @@ void main() {
   // Additional coverage tests
   // =========================================================================
   group('Candidate additional coverage', () {
-    test('constructor with all fields including confirmedAt and resultingIds', () {
+    test('constructor with all fields including confirmedAt and resultingIds',
+        () {
       final now = DateTime(2024, 1, 1);
       final confirmed = DateTime(2024, 1, 5);
       final candidate = Candidate(
@@ -791,7 +827,8 @@ void main() {
           'date': CandidateField(value: '2024-01-01', confidence: 0.9),
         },
         links: [
-          EntityLink(entityId: 'ent-1', role: 'vendor', status: LinkStatus.confirmed),
+          EntityLink(
+              entityId: 'ent-1', role: 'vendor', status: LinkStatus.confirmed),
           EntityLink(entityId: 'ent-2', role: 'owner'),
         ],
         auditTrail: [
@@ -893,7 +930,8 @@ void main() {
         auditTrail: [AuditEntry(timestamp: now, action: 'create')],
         confidence: 0.8,
         unresolvedIssues: [
-          UnresolvedIssue(code: 'X', type: IssueType.unknown, description: 'desc'),
+          UnresolvedIssue(
+              code: 'X', type: IssueType.unknown, description: 'desc'),
         ],
         createdAt: now,
         updatedAt: now,
@@ -915,7 +953,8 @@ void main() {
       expect(copy.links.length, equals(original.links.length));
       expect(copy.auditTrail.length, equals(original.auditTrail.length));
       expect(copy.confidence, equals(original.confidence));
-      expect(copy.unresolvedIssues.length, equals(original.unresolvedIssues.length));
+      expect(copy.unresolvedIssues.length,
+          equals(original.unresolvedIssues.length));
       expect(copy.createdAt, equals(original.createdAt));
       expect(copy.updatedAt, equals(original.updatedAt));
       expect(copy.confirmedAt, equals(original.confirmedAt));
@@ -942,7 +981,8 @@ void main() {
           ),
         },
         links: [
-          EntityLink(entityId: 'ent-1', role: 'vendor', status: LinkStatus.confirmed),
+          EntityLink(
+              entityId: 'ent-1', role: 'vendor', status: LinkStatus.confirmed),
         ],
         auditTrail: [
           AuditEntry(
@@ -1065,7 +1105,9 @@ void main() {
         'timestamp': '2024-06-15T10:00:00.000',
         'action': 'split',
         'sourceId': 'cand-src',
-        'changes': {'split_into': ['cand-a', 'cand-b']},
+        'changes': {
+          'split_into': ['cand-a', 'cand-b']
+        },
         'reason': 'Multiple entities detected',
       };
 
@@ -1092,8 +1134,10 @@ void main() {
     });
 
     test('fromString parses all remaining values', () {
-      expect(IssueType.fromString('relationUnclear'), equals(IssueType.relationUnclear));
-      expect(IssueType.fromString('policyViolation'), equals(IssueType.policyViolation));
+      expect(IssueType.fromString('relationUnclear'),
+          equals(IssueType.relationUnclear));
+      expect(IssueType.fromString('policyViolation'),
+          equals(IssueType.policyViolation));
     });
   });
 

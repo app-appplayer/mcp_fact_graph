@@ -30,8 +30,7 @@ class MockEvidenceStoragePort implements EvidenceStoragePort {
           results.where((e) => e.workspaceId == query.workspaceId).toList();
     }
     if (query.sourceType != null) {
-      results =
-          results.where((e) => e.sourceType == query.sourceType).toList();
+      results = results.where((e) => e.sourceType == query.sourceType).toList();
     }
     if (query.status != null) {
       results = results.where((e) => e.status == query.status).toList();
@@ -241,12 +240,10 @@ void main() {
           sourceId: 'source-1',
           sourceType: EvidenceSourceType.text,
         );
-        final evidence =
-            await serviceWithoutExtractor.ingestEvidence(input);
+        final evidence = await serviceWithoutExtractor.ingestEvidence(input);
 
         expect(
-          () => serviceWithoutExtractor
-              .extractFragments(evidence.evidenceId),
+          () => serviceWithoutExtractor.extractFragments(evidence.evidenceId),
           throwsStateError,
         );
       });
@@ -277,8 +274,7 @@ void main() {
       });
 
       test('returns null when not found', () async {
-        final result =
-            await serviceWithExtractor.getEvidence('nonexistent');
+        final result = await serviceWithExtractor.getEvidence('nonexistent');
 
         expect(result, isNull);
       });
@@ -424,8 +420,7 @@ void main() {
 
         await serviceWithExtractor.deleteEvidence(evidence.evidenceId);
 
-        final result =
-            await storage.getEvidence(evidence.evidenceId);
+        final result = await storage.getEvidence(evidence.evidenceId);
         expect(result, isNull);
       });
     });
@@ -441,8 +436,7 @@ void main() {
           sourceType: EvidenceSourceType.image,
         );
 
-        final evidence =
-            await serviceWithoutExtractor.ingestEvidence(input);
+        final evidence = await serviceWithoutExtractor.ingestEvidence(input);
 
         expect(evidence.evidenceId, startsWith('ev_'));
         expect(evidence.workspaceId, equals('ws-2'));
@@ -466,8 +460,7 @@ void main() {
           sourceType: EvidenceSourceType.text,
         );
 
-        final evidence1 =
-            await serviceWithExtractor.ingestEvidence(input1);
+        final evidence1 = await serviceWithExtractor.ingestEvidence(input1);
         await Future.delayed(const Duration(milliseconds: 2));
 
         final input2 = IngestionInput(
@@ -476,8 +469,7 @@ void main() {
           sourceId: 'source-2',
           sourceType: EvidenceSourceType.text,
         );
-        final evidence2 =
-            await serviceWithExtractor.ingestEvidence(input2);
+        final evidence2 = await serviceWithExtractor.ingestEvidence(input2);
 
         // Same content produces same hash
         expect(evidence1.contentHash, equals(evidence2.contentHash));
@@ -494,10 +486,10 @@ void main() {
           metadata: const {'key1': 'val1', 'key2': 42},
         );
 
-        final evidence =
-            await serviceWithExtractor.ingestEvidence(input);
+        final evidence = await serviceWithExtractor.ingestEvidence(input);
 
-        expect(evidence.source.attributes, equals({'key1': 'val1', 'key2': 42}));
+        expect(
+            evidence.source.attributes, equals({'key1': 'val1', 'key2': 42}));
       });
     });
 
@@ -509,15 +501,13 @@ void main() {
           sourceId: 'source-1',
           sourceType: EvidenceSourceType.text,
         );
-        final evidence =
-            await serviceWithExtractor.ingestEvidence(input);
+        final evidence = await serviceWithExtractor.ingestEvidence(input);
 
-        final fragments = await serviceWithExtractor
-            .extractFragments(evidence.evidenceId);
+        final fragments =
+            await serviceWithExtractor.extractFragments(evidence.evidenceId);
 
         // Verify fragments are saved in storage
-        final storedFragments =
-            await storage.getFragments(evidence.evidenceId);
+        final storedFragments = await storage.getFragments(evidence.evidenceId);
         expect(storedFragments, hasLength(fragments.length));
         expect(storedFragments.first.fragmentId,
             equals(fragments.first.fragmentId));
@@ -550,16 +540,14 @@ void main() {
           sourceId: 'source-1',
           sourceType: EvidenceSourceType.text,
         );
-        final evidence =
-            await serviceWithExtractor.ingestEvidence(input);
+        final evidence = await serviceWithExtractor.ingestEvidence(input);
 
-        final fragments = await serviceWithExtractor
-            .extractFragments(evidence.evidenceId);
+        final fragments =
+            await serviceWithExtractor.extractFragments(evidence.evidenceId);
 
         expect(fragments, hasLength(2));
 
-        final updated =
-            await storage.getEvidence(evidence.evidenceId);
+        final updated = await storage.getEvidence(evidence.evidenceId);
         expect(updated!.fragmentIds, contains('frag_a'));
         expect(updated.fragmentIds, contains('frag_b'));
         expect(updated.status, equals(EvidenceStatus.extracted));
@@ -574,10 +562,8 @@ void main() {
           sourceId: 'source-1',
           sourceType: EvidenceSourceType.text,
         );
-        final evidence =
-            await serviceWithExtractor.ingestEvidence(input);
-        await serviceWithExtractor
-            .extractFragments(evidence.evidenceId);
+        final evidence = await serviceWithExtractor.ingestEvidence(input);
+        await serviceWithExtractor.extractFragments(evidence.evidenceId);
 
         final confirmed = await serviceWithExtractor.confirmFragment(
           evidence.evidenceId,
@@ -585,8 +571,7 @@ void main() {
         );
 
         // Verify persisted in storage
-        final storedFragments =
-            await storage.getFragments(evidence.evidenceId);
+        final storedFragments = await storage.getFragments(evidence.evidenceId);
         final found = storedFragments
             .firstWhere((f) => f.fragmentId == confirmed.fragmentId);
         expect(found.status, equals(FragmentStatus.confirmed));
@@ -601,10 +586,8 @@ void main() {
           sourceId: 'source-1',
           sourceType: EvidenceSourceType.text,
         );
-        final evidence =
-            await serviceWithExtractor.ingestEvidence(input);
-        await serviceWithExtractor
-            .extractFragments(evidence.evidenceId);
+        final evidence = await serviceWithExtractor.ingestEvidence(input);
+        await serviceWithExtractor.extractFragments(evidence.evidenceId);
 
         final rejected = await serviceWithExtractor.rejectFragment(
           evidence.evidenceId,
@@ -612,8 +595,7 @@ void main() {
         );
 
         // Verify persisted in storage
-        final storedFragments =
-            await storage.getFragments(evidence.evidenceId);
+        final storedFragments = await storage.getFragments(evidence.evidenceId);
         final found = storedFragments
             .firstWhere((f) => f.fragmentId == rejected.fragmentId);
         expect(found.status, equals(FragmentStatus.rejected));
@@ -636,8 +618,8 @@ void main() {
           sourceType: EvidenceSourceType.text,
         ));
 
-        final results = await serviceWithExtractor
-            .queryEvidence(const EvidenceQuery());
+        final results =
+            await serviceWithExtractor.queryEvidence(const EvidenceQuery());
 
         expect(results, hasLength(2));
       });
@@ -652,10 +634,8 @@ void main() {
           sourceId: 'src-1',
           sourceType: EvidenceSourceType.text,
         );
-        final evidence =
-            await serviceWithExtractor.ingestEvidence(input);
-        await serviceWithExtractor
-            .extractFragments(evidence.evidenceId);
+        final evidence = await serviceWithExtractor.ingestEvidence(input);
+        await serviceWithExtractor.extractFragments(evidence.evidenceId);
 
         final fragments =
             await serviceWithExtractor.getFragments(evidence.evidenceId);

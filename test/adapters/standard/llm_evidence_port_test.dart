@@ -70,8 +70,8 @@ void main() {
       {"text":"Do not touch the billing code","verbatim":true,"emphasis":true,
        "kind":"task","confidence":0.8}
     ]''');
-    final out = await LlmEvidencePort(llm: llm)
-        .extractFragments(source, 'text/plain');
+    final out =
+        await LlmEvidencePort(llm: llm).extractFragments(source, 'text/plain');
     expect(out, hasLength(2));
     expect(out[0].type, 'decision');
     expect(out[0].verbatim, isTrue);
@@ -94,8 +94,8 @@ void main() {
   test('a verbatim claim not found in the source is lowered', () async {
     final llm = _Llm(
         '[{"text":"We will ship on Monday","verbatim":true,"kind":"decision","confidence":0.9}]');
-    final out = await LlmEvidencePort(llm: llm)
-        .extractFragments(source, 'text/plain');
+    final out =
+        await LlmEvidencePort(llm: llm).extractFragments(source, 'text/plain');
     expect(out.single.verbatim, isFalse);
     expect(out.single.sourceOffset, isNull);
   });
@@ -103,8 +103,8 @@ void main() {
   test('a model-supplied offset is ignored', () async {
     final llm = _Llm(
         '[{"text":"Do not touch the billing code","verbatim":true,"kind":"task","confidence":0.8,"sourceOffset":3}]');
-    final out = await LlmEvidencePort(llm: llm)
-        .extractFragments(source, 'text/plain');
+    final out =
+        await LlmEvidencePort(llm: llm).extractFragments(source, 'text/plain');
     expect(out.single.sourceOffset, source.indexOf('Do not'));
   });
 
@@ -117,8 +117,8 @@ void main() {
       "not an object",
       {"text":"keep","verbatim":false,"kind":"insight","confidence":0.4}
     ]''');
-    final out = await LlmEvidencePort(llm: llm)
-        .extractFragments(source, 'text/plain');
+    final out =
+        await LlmEvidencePort(llm: llm).extractFragments(source, 'text/plain');
     expect(out.map((f) => f.text), ['keep']);
   });
 
@@ -127,8 +127,8 @@ void main() {
       {"text":"a","verbatim":false,"kind":"fact","confidence":7},
       {"text":"b","verbatim":false,"kind":"fact","confidence":-2}
     ]''');
-    final out = await LlmEvidencePort(llm: llm)
-        .extractFragments(source, 'text/plain');
+    final out =
+        await LlmEvidencePort(llm: llm).extractFragments(source, 'text/plain');
     expect(out.map((f) => f.confidence), [1.0, 0.0]);
   });
 

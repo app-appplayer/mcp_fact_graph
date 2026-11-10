@@ -116,8 +116,7 @@ class InternalContextBundle {
       'bundleId': bundleId,
       'workspaceId': workspaceId,
       'query': query,
-      if (facts.isNotEmpty)
-        'facts': facts.map((f) => f.toJson()).toList(),
+      if (facts.isNotEmpty) 'facts': facts.map((f) => f.toJson()).toList(),
       if (summaries.isNotEmpty)
         'summaries': summaries.map((s) => s.toJson()).toList(),
       if (evidenceRefs.isNotEmpty) 'evidenceRefs': evidenceRefs,

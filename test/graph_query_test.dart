@@ -78,7 +78,8 @@ void main() {
     });
 
     test('custom filter with predicate', () {
-      final filter = QueryFilter.custom((n) => n.content['name']?.toString().startsWith('Test') ?? false);
+      final filter = QueryFilter.custom(
+          (n) => n.content['name']?.toString().startsWith('Test') ?? false);
       final matchingNode = FactNode(
         id: 'node-1',
         type: NodeType.fact,
@@ -205,7 +206,8 @@ void main() {
     });
 
     test('where filters with custom predicate', () {
-      final result = graph.query()
+      final result = graph
+          .query()
           .where((n) => n.content.containsKey('statement'))
           .execute();
 
@@ -213,37 +215,30 @@ void main() {
     });
 
     test('multiple filters combine with AND', () {
-      final result = graph.query()
-          .whereType(NodeType.fact)
-          .whereTag('verified')
-          .execute();
+      final result =
+          graph.query().whereType(NodeType.fact).whereTag('verified').execute();
 
       expect(result.items.length, equals(1));
       expect(result.items.first.id, equals('fact-1'));
     });
 
     test('from starts traversal from node', () {
-      final result = graph.query()
-          .from('entity-1')
-          .depth(1)
-          .execute();
+      final result = graph.query().from('entity-1').depth(1).execute();
 
       expect(result.items, isNotEmpty);
       expect(result.items.any((n) => n.id == 'entity-1'), isTrue);
     });
 
     test('depth limits traversal depth', () {
-      final result = graph.query()
-          .from('entity-1')
-          .depth(1)
-          .execute();
+      final result = graph.query().from('entity-1').depth(1).execute();
 
       // Should include entity-1 and connected nodes within depth 1
       expect(result.items.length, lessThanOrEqualTo(2));
     });
 
     test('viaEdgeType filters traversal edges', () {
-      final result = graph.query()
+      final result = graph
+          .query()
           .from('entity-1')
           .viaEdgeType(EdgeType.supports)
           .depth(1)
@@ -273,68 +268,65 @@ void main() {
       expect(page1.items.length, equals(2));
       expect(page2.items.length, equals(2));
 
-      final allIds = [...page1.items.map((n) => n.id), ...page2.items.map((n) => n.id)];
+      final allIds = [
+        ...page1.items.map((n) => n.id),
+        ...page2.items.map((n) => n.id)
+      ];
       expect(allIds.toSet().length, equals(4));
     });
 
     test('sortBy orders results', () {
-      final result = graph.query()
+      final result = graph
+          .query()
           .whereHasProperty('priority')
           .sortBy('priority')
           .execute();
 
       expect(result.items.length, greaterThan(1));
-      final priorities = result.items.map((n) => n.getProperty('priority') as int).toList();
+      final priorities =
+          result.items.map((n) => n.getProperty('priority') as int).toList();
       expect(priorities, equals([1, 2, 3]));
     });
 
     test('sortBy descending reverses order', () {
-      final result = graph.query()
+      final result = graph
+          .query()
           .whereHasProperty('priority')
           .sortBy('priority', descending: true)
           .execute();
 
-      final priorities = result.items.map((n) => n.getProperty('priority') as int).toList();
+      final priorities =
+          result.items.map((n) => n.getProperty('priority') as int).toList();
       expect(priorities, equals([3, 2, 1]));
     });
 
     test('first returns single node', () {
-      final result = graph.query()
-          .whereType(NodeType.fact)
-          .first();
+      final result = graph.query().whereType(NodeType.fact).first();
 
       expect(result, isNotNull);
       expect(result!.type, equals(NodeType.fact));
     });
 
     test('first returns null for no matches', () {
-      final result = graph.query()
-          .whereType(NodeType.rule)
-          .first();
+      final result = graph.query().whereType(NodeType.rule).first();
 
       expect(result, isNull);
     });
 
     test('exists returns true for matches', () {
-      final result = graph.query()
-          .whereType(NodeType.fact)
-          .exists();
+      final result = graph.query().whereType(NodeType.fact).exists();
 
       expect(result, isTrue);
     });
 
     test('exists returns false for no matches', () {
-      final result = graph.query()
-          .whereType(NodeType.rule)
-          .exists();
+      final result = graph.query().whereType(NodeType.rule).exists();
 
       expect(result, isFalse);
     });
 
     test('count returns total matches', () {
-      final result = graph.query()
-          .whereType(NodeType.fact)
-          .count();
+      final result = graph.query().whereType(NodeType.fact).count();
 
       expect(result, equals(2));
     });
@@ -346,22 +338,20 @@ void main() {
         content: {'statement': 'No priority'},
       ));
 
-      final result = graph.query()
-          .whereType(NodeType.fact)
-          .sortBy('priority')
-          .execute();
+      final result =
+          graph.query().whereType(NodeType.fact).sortBy('priority').execute();
 
       // Node without priority should be sorted before nodes with priority
       expect(result.items, isNotEmpty);
     });
 
     test('sortBy handles string property values', () {
-      final result = graph.query()
-          .whereType(NodeType.fact)
-          .sortBy('statement')
-          .execute();
+      final result =
+          graph.query().whereType(NodeType.fact).sortBy('statement').execute();
 
-      final statements = result.items.map((n) => n.getProperty('statement') as String).toList();
+      final statements = result.items
+          .map((n) => n.getProperty('statement') as String)
+          .toList();
       expect(statements, equals(['Fact 1', 'Fact 2']));
     });
 
@@ -424,7 +414,8 @@ void main() {
     });
 
     test('traversal with edge filter that rejects all edges', () {
-      final result = graph.query()
+      final result = graph
+          .query()
           .from('entity-1')
           .viaEdgeType(EdgeType.contradicts)
           .depth(2)
@@ -444,10 +435,7 @@ void main() {
         targetId: 'fact-1',
       ));
 
-      final result = graph.query()
-          .from('fact-1')
-          .depth(5)
-          .execute();
+      final result = graph.query().from('fact-1').depth(5).execute();
 
       // Should not enter infinite loop
       expect(result.items, isNotEmpty);
@@ -503,14 +491,18 @@ void main() {
 
     test('hasMore indicates more results', () {
       final result1 = QueryResult(
-        items: [FactNode(id: 'n1', type: NodeType.fact, content: {'text': 'Node 1'})],
+        items: [
+          FactNode(id: 'n1', type: NodeType.fact, content: {'text': 'Node 1'})
+        ],
         total: 10,
         offset: 0,
         limit: 1,
       );
 
       final result2 = QueryResult(
-        items: [FactNode(id: 'n1', type: NodeType.fact, content: {'text': 'Node 1'})],
+        items: [
+          FactNode(id: 'n1', type: NodeType.fact, content: {'text': 'Node 1'})
+        ],
         total: 1,
         offset: 0,
         limit: 10,
@@ -528,7 +520,9 @@ void main() {
       );
 
       final nonEmptyResult = QueryResult(
-        items: [FactNode(id: 'n1', type: NodeType.fact, content: {'text': 'Node 1'})],
+        items: [
+          FactNode(id: 'n1', type: NodeType.fact, content: {'text': 'Node 1'})
+        ],
         total: 1,
         offset: 0,
       );

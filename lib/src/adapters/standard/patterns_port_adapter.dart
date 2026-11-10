@@ -31,9 +31,13 @@ class PatternsPortAdapter implements bundle.PatternsPort {
   Future<List<bundle.PatternRecord>> queryPatterns(
     bundle.PatternQuery query,
   ) async {
+    // A filter applied after the store cannot be combined with its limit.
+    final postFiltered = query.type != null ||
+        query.entityId != null ||
+        query.minFrequency != null;
     final internalQuery = storage.PatternQuery(
       workspaceId: query.workspaceId,
-      limit: query.limit,
+      limit: postFiltered ? null : query.limit,
     );
     final results = await _storagePort.queryPatterns(internalQuery);
     var filtered = results;
@@ -93,9 +97,8 @@ class PatternsPortAdapter implements bundle.PatternsPort {
         : record.description;
     return local.Pattern(
       patternId: record.id,
-      workspaceId: record.workspaceId.isEmpty
-          ? _defaultWorkspaceId
-          : record.workspaceId,
+      workspaceId:
+          record.workspaceId.isEmpty ? _defaultWorkspaceId : record.workspaceId,
       name: name.isEmpty ? record.id : name,
       description: record.description,
       scope: local.PatternScope.global,

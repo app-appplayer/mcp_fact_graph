@@ -27,11 +27,11 @@ void main() {
     });
 
     test('fromString invalid returns default (proposed)', () {
-      expect(
-          RelationStatus.fromString('unknown'), equals(RelationStatus.proposed));
+      expect(RelationStatus.fromString('unknown'),
+          equals(RelationStatus.proposed));
       expect(RelationStatus.fromString(''), equals(RelationStatus.proposed));
-      expect(
-          RelationStatus.fromString('invalid'), equals(RelationStatus.proposed));
+      expect(RelationStatus.fromString('invalid'),
+          equals(RelationStatus.proposed));
     });
   });
 

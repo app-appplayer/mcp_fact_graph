@@ -214,7 +214,30 @@ enum FactStatus {
   reclassified,
 
   /// Archived.
-  archived;
+  archived,
+
+  // The lifecycle of the fact (state machine reference).
+
+  /// Just created, not yet validated.
+  created,
+
+  /// Validated and current.
+  active,
+
+  /// Its evidence changed; a refresh is due.
+  stale,
+
+  /// Contradicted by another fact, awaiting resolution.
+  disputed,
+
+  /// Corrected; a superseding fact is being activated.
+  corrected,
+
+  /// Withdrawn but preserved.
+  deprecated,
+
+  /// Replaced by a superseding fact.
+  superseded;
 
   static FactStatus fromString(String value) {
     return FactStatus.values.firstWhere(
