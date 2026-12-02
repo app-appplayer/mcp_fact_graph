@@ -80,6 +80,12 @@ Future<void> main() async {
 
 The same program is in `example/example.dart`. Korean, Japanese and Chinese text is searched and matched like English (one text analysis, `TextTerms`).
 
+## Learn more
+
+- **Samples** — runnable examples: [github.com/makemind-academy](https://github.com/makemind-academy)
+- **Lessons** — step-by-step courses: [academy.makemind.dev](https://academy.makemind.dev)
+- **Magazine** — articles and case studies: [makemind.dev](https://makemind.dev)
+
 ## Support
 
 - [Issue Tracker](https://github.com/app-appplayer/mcp_fact_graph/issues)

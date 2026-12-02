@@ -125,7 +125,7 @@ class PolicyFunctionRegistry {
             .timeout(f.timeout ?? const Duration(seconds: 30));
       }
       if (key != null) _cache[key] = (value: out, at: _clock());
-      return out;
+      return await out;
     } catch (_) {
       if (f.fallback != null) return f.fallback;
       rethrow;

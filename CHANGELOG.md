@@ -1,3 +1,11 @@
+## [0.3.1] - 2026-12-02
+
+### Fixed
+- `PolicyFunctionRegistry.invoke` awaits the function result inside its `try`, so a failing function falls back to its `fallback` as documented instead of throwing past it.
+
+### Changed
+- README links to samples, lessons and the magazine.
+
 ## [0.3.0] - 2026-11-04 - Entity links on facts, multilingual search, indexed reads
 
 ### Breaking (seventh pass: the package ships mechanisms, the host supplies judgement)
