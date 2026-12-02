@@ -1,6 +1,6 @@
 name: mcp_fact_graph
 description: Temporal knowledge graph with evidence-based fact management, candidate confirmation, and automatic summarization for the MCP ecosystem.
-version: 0.3.1
+version: 0.3.2
 homepage: https://app-appplayer.github.io/makemind
 repository: https://github.com/app-appplayer/mcp_fact_graph
 issue_tracker: https://github.com/app-appplayer/mcp_fact_graph/issues
@@ -19,7 +19,7 @@ dependencies:
   collection: ^1.18.0
   crypto: ^3.0.8
   meta: ^1.9.0
-  mcp_bundle: ^0.4.14
+  mcp_bundle: ^0.4.16
 
 dev_dependencies:
   lints: ^3.0.0
